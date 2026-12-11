@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffffff}a:hover{color:#d4ddec}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0b1424; color: #ffffff; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <nav style="flex: none; padding: 52px 12px 10px 16px; display: flex; align-items: center; justify-content: space-between">
+    <div data-picture-slot="contain" style="width: 140px; height: 36px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 11px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="Phone-Folder.dc.html" aria-label="Close menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #ffffff">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+  </nav>
+
+  <div style="flex: 1; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="background: #15223a; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600">P</div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <b style="font-size: 16px">Priya</b>
+        <span style="font-size: 13px; color: #9fb0cc">Marketing · General-Contributors</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{links}}" as="l" hint-placeholder-count="7">
+        <a href="#" style="min-height: 52px; padding: 0 10px; display: flex; align-items: center; gap: 12px; border-radius: 10px; text-decoration: none; font-size: 17px; font-weight: 500; color: #ffffff">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #5fd4c4"></span>
+          <span style="flex: 1">{{l.label}}</span>
+          <span style="{{l.badge}}">{{l.count}}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <div style="flex: 1"></div>
+    <a href="#" style="height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid #2a3b5c; border-radius: 12px; text-decoration: none; color: #ffffff; font-weight: 600; font-size: 16px">Sign out</a>
+    <p style="margin: 0; font-size: 13px; color: #8ea0bf; text-align: center">© 2026 VorldX Industries Private Limited</p>
+  </div>
+  <div style="height: 34px; flex: none; display: flex; align-items: center; justify-content: center">
+    <div style="width: 134px; height: 5px; border-radius: 3px; background: #ffffff"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const links = [['Home', ''], ['Knowledge Hub', ''], ['My division: marketing', ''], ['Pull requests', '2'], ['Notifications', '5'], ['Search', ''], ['Quickstart guide', ''], ['Settings', '']]
+      .map(([label, count]) => ({ label, count, badge: count ? 'font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #2f6bff; color: #ffffff' : 'display: none' }));
+    return { links };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two people edit the same file</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1680px; height: 1000px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="background: #0b1424; color: #ffffff; padding: 34px 50px 30px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 980px">
+      <span style="font-size: 14px; color: #5fd4c4; font-weight: 600">Worked example 8 of 10</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 38px; font-weight: 600; line-height: 1.1">Two people edit the same file</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #b9c6dc">Kabir and Arjun both change the travel claims deadline at the same time. Kabir's change is merged first, so Arjun's pull request shows a conflict. The AI fixes it in a minute.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; flex: none; width: 360px">
+      <span style="font-size: 13px; color: #8ea0bf">People in this example</span>
+      <sc-for list="{{cast}}" as="c" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span style="{{c.dot}}">{{c.init}}</span>
+          <span style="font-size: 14px"><b>{{c.name}}</b> <span style="color: #b9c6dc">{{c.role}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </header>
+
+  <div style="flex: 1; padding: 28px 50px 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; align-items: start">
+    <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: #2f6bff; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px">{{s.n}}</span>
+          <b style="font-size: 15px">{{s.who}}</b>
+          <span style="margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e6ecf8; color: #33415e">{{s.dev}}</span>
+        </div>
+        <div style="height: 320px; box-sizing: border-box; background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 12px; overflow: hidden; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{s.items}}" as="i" hint-placeholder-count="4">
+            <div style="{{i.style}}"><span style="{{i.ic}}"></span><span style="{{i.ts}}">{{i.v}}</span><span style="{{i.ss}}">{{i.sub}}</span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #4a5874">What happens</span>
+          <span style="font-size: 14px; line-height: 1.5">{{s.does}}</span>
+        </div>
+        <div style="background: #e8f8f5; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #134e48">Behind the scenes</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #134e48">{{s.behind}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <footer style="margin: 0 50px 28px; padding: 14px 18px; background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 15px">
+    <span style="width: 26px; height: 26px; flex: none; border-radius: 50%; background: #e3f6ee; color: #1a7f5a; display: flex; align-items: center; justify-content: center; font-weight: 700">✓</span>
+    <span><b>Result:</b> No one's work was lost. The final wording was agreed, the conflict was fixed, and both versions remain in history.</span>
+    <span style="margin-left: auto; font-size: 13px; color: #6b7a96; flex: none">Names, files and content are examples.</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {"cast": [{"name": "Kabir", "role": "Product manager · operations"}, {"name": "Arjun", "role": "Operations lead"}, {"name": "Rahul", "role": "Knowledge maintainer"}], "steps": [{"who": "Kabir + Arjun", "dev": "Laptop", "items": [["nav", "Pull requests"], ["file", "#65 Travel claims: 10-day deadline", "kabir"], ["file", "#66 Travel claims: 15 working days", "arjun"], ["p", "Both edit line 8 of Travel-Claims-SOP.md"]], "does": "Without knowing it, both open pull requests changing the same sentence.", "behind": "Each works on their own branch, so nothing clashes yet. Git only notices when both try to reach main."}, {"who": "Rahul", "dev": "Laptop", "items": [["nav", "PR #65"], ["go", "Approve"], ["btn", "Merge"], ["ok", "✓ #65 merged: 10 days"]], "does": "Rahul reviews Kabir's PR first and merges it.", "behind": "main now says \"10 days\". Arjun's branch was made from the older text."}, {"who": "Arjun", "dev": "Laptop", "items": [["nav", "PR #66"], ["warn", "This branch has a conflict with main · line 8"], ["code", "main:  within 10 days\nyours: within 15 working days"], ["lock", "Merge blocked"]], "does": "Arjun's PR now shows a red conflict banner, and the merge button is locked.", "behind": "Forgejo refuses to guess which wording wins. A person (or the AI on their behalf) must decide."}, {"who": "Claude Code", "dev": "VS Code", "items": [["nav", "vendor-payments", "Claude Code"], ["me", "Fix the conflict in PR #66. Kabir and I agreed on 10 working days."], ["code", "$ git merge origin/main\n  conflict: Travel-Claims-SOP.md\n  → within 10 working days\n$ git commit && git push"], ["ok", "✓ PR #66 conflict-free"]], "does": "Arjun tells Claude what was agreed. Claude merges main into his branch, writes the agreed line, and pushes.", "behind": "Only the conflicting line changes. For decks or videos the AI can't blend files, so the maintainer keeps one; date-time names make this rare."}, {"who": "Rahul", "dev": "Laptop", "items": [["nav", "PR #66"], ["ok", "✓ No conflicts"], ["go", "Approve"], ["btn", "Merge"], ["p", "History: 10 days (#65) → 10 working days (#66)"]], "does": "The PR turns green. Rahul approves and merges.", "behind": "Both changes stay in the file's history, so either wording can be restored later."}]};
+    const hide = 'display: none';
+    const base = { ic: hide, ts: '', ss: hide };
+    const T = {
+      nav: { style: 'margin: -12px -12px 2px; padding: 10px 12px; background: #0b1424; color: #ffffff; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px', ss: 'margin-left: auto; font-size: 12px; color: #9fb0cc; font-weight: 400' },
+      h: { style: 'font-family: Space Grotesk, Inter, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.25' },
+      p: { style: 'font-size: 13px; line-height: 1.45; color: #4a5874; white-space: pre-line' },
+      ok: { style: 'font-size: 13px; line-height: 1.45; color: #1a7f5a; font-weight: 600' },
+      warn: { style: 'font-size: 13px; line-height: 1.45; color: #8a5a00; background: #fff3d6; padding: 6px 8px; border-radius: 6px' },
+      btn: { style: 'height: 34px; flex: none; border-radius: 8px; background: #2f6bff; color: #ffffff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center' },
+      go: { style: 'height: 34px; flex: none; border-radius: 8px; background: #1a7f5a; color: #ffffff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center' },
+      ghost: { style: 'height: 34px; flex: none; border-radius: 8px; border: 1px solid #d3dbea; color: #0f1a2e; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center' },
+      lock: { style: 'height: 34px; flex: none; border-radius: 8px; background: #eef1f6; color: #6b7a96; font-size: 13px; display: flex; align-items: center; justify-content: center' },
+      badge: { style: 'align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e6ecf8; color: #1d4fd8' },
+      dir: { style: 'display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef2f9; font-size: 13px; font-weight: 500', ic: 'width: 14px; height: 12px; flex: none; border-radius: 2px; background: #7aa2ff', ts: 'flex: 1; overflow-wrap: anywhere', ss: 'font-size: 12px; color: #6b7a96' },
+      file: { style: 'display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef2f9; font-size: 13px; font-weight: 500', ic: 'width: 11px; height: 14px; flex: none; border-radius: 2px; border: 1.5px solid #6b7a96', ts: 'flex: 1; overflow-wrap: anywhere', ss: 'font-size: 12px; color: #6b7a96' },
+      code: { style: 'background: #0b1424; color: #d4ddec; border-radius: 8px; padding: 8px 10px; font-family: JetBrains Mono, ui-monospace, monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere' },
+      input: { style: 'display: flex; flex-direction: column-reverse; gap: 4px', ts: 'height: 32px; box-sizing: border-box; border: 1px solid #d3dbea; border-radius: 7px; padding: 6px 9px; font-size: 13px; overflow: hidden; white-space: nowrap', ss: 'font-size: 12px; font-weight: 600; color: #33415e' },
+      ai: { style: 'background: #f1edff; color: #3b2a87; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.45' },
+      me: { style: 'align-self: flex-end; max-width: 90%; background: #2f6bff; color: #ffffff; border-radius: 10px 10px 2px 10px; padding: 8px 10px; font-size: 13px; line-height: 1.45' }
+    };
+    const colors = ['#2f6bff', '#14b8a6', '#c2410c', '#7c3aed'];
+    const cast = D.cast.map((c, k) => ({ ...c, init: c.name[0], dot: 'width: 28px; height: 28px; flex: none; border-radius: 50%; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; background: ' + colors[k % 4] }));
+    const steps = D.steps.map((s, k) => ({ ...s, n: k + 1, items: s.items.map(([t, v, sub]) => ({ ...base, ...T[t], v, sub: sub || '', ss: sub ? (T[t].ss || 'font-size: 12px; color: #6b7a96') : hide })) }));
+    return { cast, steps };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily log inside the project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7aa2ff}a:hover{color:#a9c1ff}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #1b1f27; color: #d4d9e3; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="height: 36px; flex: none; background: #14171d; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #9aa3b2">crm-app — Visual Studio Code</div>
+  <div style="flex: 1; display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 0">
+    <aside style="background: #20242d; border-right: 1px solid #2c313c; padding: 12px 0; display: flex; flex-direction: column">
+      <span style="padding: 0 16px 10px; font-size: 12px; font-weight: 600; color: #9aa3b2">EXPLORER · CRM-APP</span>
+      <sc-for list="{{tree}}" as="t" hint-placeholder-count="14">
+        <div style="{{t.row}}"><span style="{{t.ic}}"></span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis">{{t.name}}</span><span style="{{t.tag}}">{{t.note}}</span></div>
+      </sc-for>
+    </aside>
+
+    <main style="display: flex; flex-direction: column; min-height: 0">
+      <div style="height: 40px; flex: none; background: #20242d; display: flex; align-items: flex-end">
+        <span style="height: 40px; padding: 0 16px; display: flex; align-items: center; background: #1b1f27; border-top: 2px solid #f2a11b; font-size: 13px">2026-12-11_Daily-Report.md</span>
+      </div>
+      <div style="flex: 1; padding: 22px 32px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.55">
+        <h1 style="margin: 0; font-size: 24px; color: #ffffff">crm-app · Friday 11 Dec 2026</h1>
+        <span style="font-size: 13px; color: #8790a0">Written at 19:00 by vorldx log · 6 commits · 2 pull requests · 3 people</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <div style="background: #232833; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+            <b style="color: #ffffff">Done today</b>
+            <span style="color: #c3cad6">• Loyalty points: 1 point per ₹100 (meera)</span>
+            <span style="color: #c3cad6">• Fixed checkout rounding bug (omar)</span>
+            <span style="color: #c3cad6">• Demo video added to the shared folder</span>
+          </div>
+          <div style="background: #232833; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+            <b style="color: #ffffff">In progress</b>
+            <span style="color: #c3cad6">• Points expiry rules, about 60% (meera)</span>
+            <span style="color: #c3cad6">• Pricing deck v2 in review (priya)</span>
+          </div>
+          <div style="background: #2a2414; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+            <b style="color: #f1d68a">Blocked or risky</b>
+            <span style="color: #f1d68a">• Waiting on finance for the points-to-₹ rate</span>
+          </div>
+          <div style="background: #232833; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+            <b style="color: #ffffff">Next</b>
+            <span style="color: #c3cad6">• Finish expiry rules · add tests for points</span>
+          </div>
+        </div>
+        <div style="background: #14171d; border-radius: 10px; padding: 12px 14px; font: 13px/1.6 'JetBrains Mono', monospace; color: #9fe6dc; white-space: pre-wrap">$ vorldx log          <span style="color: #8790a0"># write or update today's report now</span>
+$ vorldx log --week   <span style="color: #8790a0"># one-page summary of the week</span></div>
+        <p style="margin: 0; font-size: 13px; color: #8790a0">Sample report. The summary is written by Claude Code or Codex from the day's commits, pull requests and notes; without an AI tool it lists them plainly.</p>
+      </div>
+    </main>
+  </div>
+  <div style="height: 28px; flex: none; background: #0e7c70; color: #ffffff; display: flex; align-items: center; gap: 18px; padding: 0 14px; font-size: 13px">
+    <span>main</span><span>VorldX Hub: connected</span><span>daily log 19:00 · sent</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      [0, 'd', 'src'], [0, 'd', 'db'],
+      [0, 'S', 'shared-knowledge-hub', 'synced'],
+      [0, 'L', 'project-development-log', 'synced'],
+      [1, 'f', '2026-12-11_Daily-Report.md', 'today'],
+      [1, 'f', '2026-12-10_Daily-Report.md'],
+      [1, 'f', '2026-12-09_Daily-Report.md'],
+      [1, 'f', '2026-12-08_Daily-Report.md'],
+      [1, 'd', 'weekly'], [2, 'f', '2026-W50_Weekly-Summary.md'],
+      [1, 'f', 'README.md'],
+      [0, 'f', '.gitattributes'], [0, 'f', 'CLAUDE.md'], [0, 'f', 'package.json']
+    ];
+    let sec = '';
+    const tree = rows.map(([lvl, k, name, note]) => {
+      if (lvl === 0) sec = k;
+      const hl = (sec === 'L' && (k === 'L' || lvl > 0));
+      const ic = k === 'f' ? 'width: 10px; height: 12px; flex: none; border: 1.5px solid #8790a0; border-radius: 2px' : 'width: 14px; height: 11px; flex: none; border-radius: 2px; background: ' + (k === 'S' ? '#14b8a6' : k === 'L' ? '#f2a11b' : '#6d8fd6');
+      return {
+        name, note: note || '', ic,
+        row: `display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 ${16 + lvl * 16}px; font-size: 13px; ${hl ? 'background: #3a3018; color: #fff4d6;' : ''} ${k === 'L' || k === 'S' ? 'font-weight: 600;' : ''} overflow: hidden; white-space: nowrap`,
+        tag: note ? 'flex: none; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #2c313c; color: #f1d68a' : 'display: none'
+      };
+    });
+    return { tree };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pull request with a conflict</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="PR-Inbox.dc.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600">Pull requests</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #c2410c; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">A</div>
+  </nav>
+
+  <div style="flex: 1; padding: 22px 40px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; line-height: 1.15">Travel claims: 15 working days <span style="color: #6b7a96; font-weight: 500">#66</span></h1>
+      <span style="font-size: 14px; color: #4a5874"><b style="color: #0f1a2e">arjun</b> wants to merge into main · Kabir's #65 changed the same line and was merged first</span>
+    </div>
+
+    <div style="background: #fde4e8; border: 1px solid #f3b6c2; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #a3123a; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700">!</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <b style="font-size: 15px; color: #7a0d26">This branch has a conflict with main</b>
+        <span style="font-size: 14px; color: #7a0d26">divisions/operations/SOPs/2026-08-14_15-30_Travel-Claims-SOP.md · line 8</span>
+      </div>
+      <button disabled style="height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: #e7c3cb; color: #7a0d26; font: 600 14px Inter, sans-serif">Merge blocked</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: #4a5874">Already on main · from Kabir (#65)</span>
+        <code style="font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; background: #e6ecf8; padding: 10px; border-radius: 8px">Submit claims within <b>10 days</b> of return.</code>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: #4a5874">This pull request · from Arjun (#66)</span>
+        <code style="font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; background: #fff3d6; padding: 10px; border-radius: 8px">Submit claims within <b>15 working days</b> of return.</code>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #f1edff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; color: #3b2a87">
+        <b style="font-size: 15px">Easiest: ask the AI</b>
+        <span style="font-size: 14px; line-height: 1.5">In VS Code, tell Claude Code: <i>"fix the conflict in PR #66. Kabir and I agreed on 10 working days."</i> It updates the branch and the PR turns green.</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <b style="font-size: 15px">Or: redo it on top of main</b>
+        <span style="font-size: 14px; line-height: 1.5; color: #33415e">Close this PR, open the file as it is now on main, make your edit again and propose it. Best for a one-line change.</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <b style="font-size: 15px">Decks, PDFs, videos</b>
+        <span style="font-size: 14px; line-height: 1.5; color: #33415e">These can't be blended. Because names carry the date and time, a new version is usually a new file, so they rarely conflict. If they do, the maintainer keeps one.</span>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample conflict. Forgejo shows the conflict and blocks the merge; the fix is made in VS Code, by the AI, or by redoing the edit.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

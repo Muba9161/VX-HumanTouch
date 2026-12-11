@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Employee quickstart</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 880px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #c2410c; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">A</div>
+  </nav>
+
+  <div style="flex: 1; padding: 22px 40px; display: flex; flex-direction: column; gap: 14px">
+    <div style="font-size: 15px; color: #4a5874">VorldX / vorldx-knowledge-hub / <b style="color: #0f1a2e">EMPLOYEE-QUICKSTART.md</b></div>
+    <div style="flex: 1; background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 30px 36px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 1.1">Welcome to VorldX Human Touch</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33415e; max-width: 900px">This is where all company knowledge lives. There are two ways to add to it. Pick the one that suits you. Either way, a maintainer checks your work before it goes live, so you can't break anything.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px">
+        <div style="border: 1px solid #d3dbea; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 20px">Workflow A: your own project in VS Code</h2>
+          <span style="font-size: 14px; color: #4a5874">No need to download the hub. Connect the project you already work in.</span>
+          <ol style="margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px">
+            <li>Once only, in your project's folder run:<br><code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #eef2f9; padding: 2px 6px; border-radius: 4px">curl -fsSL https://humantouchy.com/connect.sh | bash</code></li>
+            <li>A <b>shared-knowledge-hub</b> folder appears in your project.</li>
+            <li>Put docs, decks, PDFs or videos in it, or ask Claude Code or Codex to make them there.</li>
+            <li>Push as usual (or run <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #eef2f9; padding: 2px 6px; border-radius: 4px">vorldx sync</code>). A pull request opens on the hub for you.</li>
+          </ol>
+        </div>
+        <div style="border: 2px solid #2f6bff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 20px">Workflow B: browser or phone</h2>
+          <span style="font-size: 14px; color: #4a5874">Nothing to install. Works on Android and iPhone.</span>
+          <ol style="margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px">
+            <li>Go to <b>humantouchy.com</b> and sign in.</li>
+            <li>Open <b>vorldx-knowledge-hub → divisions → your division</b>.</li>
+            <li>Tap <b>Upload file</b> (or <b>New file</b> to write a note).</li>
+            <li>Choose <b>"Create a new branch and start a pull request"</b>.</li>
+            <li>Tap <b>Propose file change</b>. Done.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px">
+        <div style="background: #fff8e6; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+          <b style="font-size: 15px; color: #6b4a00">Name files like this</b>
+          <code style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #6b4a00">YYYY-MM-DD_HH-MM_Descriptive-Title.ext</code>
+          <span style="font-size: 14px; color: #6b4a00">Example: 2026-12-11_14-30_Q4-Sales-Review.pptx. Hyphens, no spaces.</span>
+        </div>
+        <div style="background: #e8f8f5; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+          <b style="font-size: 15px; color: #134e48">Stuck?</b>
+          <span style="font-size: 14px; line-height: 1.5; color: #134e48">Ask a Knowledge-Maintainer, or comment on your pull request. Forgot your password? The admin can reset it.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Explore</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #14b8a6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">R</div>
+  </nav>
+
+  <div style="flex: 1; padding: 26px 40px; display: grid; grid-template-columns: 260px minmax(0, 1fr) 320px; gap: 24px; align-items: start">
+    <aside style="display: flex; flex-direction: column; gap: 16px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; line-height: 1.15">Good evening, Rahul</h1>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+        <b style="font-size: 14px; margin-bottom: 6px">Your repositories</b>
+        <a href="#" style="padding: 8px 0; font-size: 14px; text-decoration: none; color: #0f1a2e">VorldX / vorldx-knowledge-hub</a>
+        <a href="#" style="padding: 8px 0; font-size: 14px; text-decoration: none; color: #0f1a2e">VorldX / project-starter-template</a>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+        <b style="font-size: 14px">Your teams</b>
+        <span style="font-size: 14px; color: #33415e">Knowledge-Maintainers</span>
+        <span style="font-size: 14px; color: #33415e">General-Contributors</span>
+      </div>
+      <a href="#" style="background: #0b1424; color: #ffffff; border-radius: 14px; padding: 14px; text-decoration: none; font-size: 14px; line-height: 1.5">New here? Read <b>EMPLOYEE-QUICKSTART.md</b></a>
+    </aside>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px">Recent activity</h2>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; overflow: hidden">
+        <sc-for list="{{feed}}" as="f" hint-placeholder-count="7">
+          <div style="padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid #eef2f9">
+            <span style="{{f.dot}}">{{f.init}}</span>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 14px; line-height: 1.45"><b>{{f.who}}</b> {{f.what}}</span>
+              <span style="font-size: 13px; color: #6b7a96">{{f.when}}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px">Waiting for your review <span style="font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #2f6bff; color: #ffffff; vertical-align: middle">3</span></h2>
+      <sc-for list="{{prs}}" as="p" hint-placeholder-count="3">
+        <a href="#" style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #0f1a2e">
+          <b style="font-size: 14px; line-height: 1.4">{{p.title}}</b>
+          <span style="font-size: 13px; color: #4a5874">{{p.meta}}</span>
+        </a>
+      </sc-for>
+      <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample activity and pull requests.</p>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cols = { P: '#2f6bff', A: '#c2410c', D: '#0b1424', S: '#7c3aed', K: '#14b8a6', M: '#be185d' };
+    const feed = [
+      ['priya', 'opened pull request #58 Add Q4 sales review deck in marketing', '2 hours ago'],
+      ['arjun', 'opened pull request #61 Vendor payment approval SOP', '3 hours ago'],
+      ['sync-bot', 'opened #62 docs(sync): sync knowledge from crm-app', '4 hours ago'],
+      ['doc', 'created division legal and added 4 members', 'yesterday'],
+      ['kabir', 'updated projects/field-app/ARCHITECTURE.md', 'yesterday'],
+      ['meera', 'merged code PR #13 on field-app', '2 days ago'],
+      ['anita', 'uploaded 2026-12-09_11-00_NDA-Template.docx to legal', '2 days ago']
+    ].map(([who, what, when]) => ({ who, what, when, init: who[0].toUpperCase(), dot: 'width: 32px; height: 32px; flex: none; border-radius: 50%; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; background: ' + (cols[who[0].toUpperCase()] || '#4a5874') }));
+    const prs = [
+      ['#58 Add Q4 sales review deck', 'priya · marketing · 1 file'],
+      ['#61 Vendor payment approval SOP', 'arjun · operations · 2 files'],
+      ['#62 docs(sync): sync knowledge from crm-app [skip-sync]', 'sync bot · projects/crm-app']
+    ].map(([title, meta]) => ({ title, meta }));
+    return { feed, prs };
+  }
+}
+</script>
+</body>
+</html>

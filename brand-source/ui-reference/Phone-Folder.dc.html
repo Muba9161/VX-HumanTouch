@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Division folder on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <nav style="flex: none; background: #0b1424; padding: 52px 12px 8px 16px; display: flex; align-items: center; justify-content: space-between">
+    <div data-picture-slot="contain" style="width: 40px; height: 40px; background: #15223a; border-radius: 10px; color: #9fb0cc; font-size: 11px; display: flex; align-items: center; justify-content: center">Icon</div>
+    <span style="font-family: 'Space Grotesk', Inter, sans-serif; color: #ffffff; font-weight: 600; font-size: 17px">Human Touch</span>
+    <button aria-label="Open menu" style="width: 44px; height: 44px; border: 0; background: transparent; color: #ffffff; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </nav>
+
+  <div style="flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="font-size: 14px; color: #4a5874; line-height: 1.5">VorldX / vorldx-knowledge-hub</div>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; line-height: 1.1">divisions / <span style="color: #1d4fd8">marketing</span></h1>
+
+    <button style="align-self: flex-start; height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid #d3dbea; background: #ffffff; border-radius: 10px; font: 500 15px Inter, sans-serif; color: #0f1a2e">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-10 6"/></svg>
+      main
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="Phone-PR.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #2f6bff; color: #ffffff; border-radius: 12px; font-weight: 600; font-size: 16px; text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+        Upload file
+      </a>
+      <a href="#" style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #ffffff; color: #0f1a2e; border: 1px solid #d3dbea; border-radius: 12px; font-weight: 600; font-size: 16px; text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New file
+      </a>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; overflow: hidden">
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+        <a href="#" style="min-height: 56px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef2f9; text-decoration: none; color: #0f1a2e">
+          <sc-if value="{{it.dir}}" hint-placeholder-val="{{true}}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#7aa2ff" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </sc-if>
+          <sc-if value="{{it.file}}" hint-placeholder-val="{{false}}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7a96" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+          </sc-if>
+          <div style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-weight: 500; font-size: 16px">{{it.name}}</span>
+            <span style="font-size: 13px; color: #4a5874">{{it.sub}}</span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa7bf" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </sc-for>
+    </div>
+
+    <div style="background: #e8f8f5; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; color: #134e48">
+      Decks and videos go in <b>Decks-and-Media</b>. Your upload becomes a pull request that a maintainer approves.
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample folder contents.</p>
+  </div>
+  <div style="height: 34px; flex: none; display: flex; align-items: center; justify-content: center">
+    <div style="width: 134px; height: 5px; border-radius: 3px; background: #0f1a2e"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [
+      ['Decks-and-Media', '12 files · updated today', 1],
+      ['Docs', '8 files · updated 3 days ago', 1],
+      ['SOPs', '5 files · updated last week', 1],
+      ['README.md', 'Marketing workspace guide'],
+      ['CLAUDE.md', 'AI rules for this division']
+    ].map(([name, sub, dir]) => ({ name, sub, dir: !!dir, file: !dir }));
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

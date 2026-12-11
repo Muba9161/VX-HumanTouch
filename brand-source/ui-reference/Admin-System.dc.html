@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin backups and system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <span style="font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #ff8fa3; color: #3b0a16">Site administration</span>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">D</div>
+  </nav>
+  <div style="flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr)">
+    <aside style="background: #ffffff; border-right: 1px solid #d3dbea; padding: 18px 12px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{menu}}" as="m" hint-placeholder-count="8">
+        <a href="{{m.href}}" style="{{m.style}}">{{m.label}}</a>
+      </sc-for>
+    </aside>
+    <main style="padding: 24px 32px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start">
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; flex: 1">Nightly backups</h1>
+          <button style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #2f6bff; color: #ffffff; font: 600 14px Inter, sans-serif">Back up now</button>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; overflow: hidden">
+          <sc-for list="{{backups}}" as="b" hint-placeholder-count="7">
+            <div style="min-height: 50px; padding: 6px 14px; display: grid; grid-template-columns: minmax(0, 1fr) 80px 60px 80px; gap: 10px; align-items: center; border-bottom: 1px solid #eef2f9; font-size: 14px">
+              <span style="font-weight: 500">{{b.when}}</span><span style="color: #4a5874">{{b.size}}</span><span style="color: #1a7f5a; font-weight: 600">OK</span>
+              <a href="#" style="font-size: 14px; font-weight: 600">Restore</a>
+            </div>
+          </sc-for>
+        </div>
+        <span style="font-size: 14px; color: #4a5874; line-height: 1.5">Keeps the last 7. Each holds the database plus every repository, LFS file and the branding. Off-site copy to Cloudflare R2: <b>not set up yet</b>.</span>
+        <div style="background: #fff8e6; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; color: #6b4a00">Restoring a backup rolls back the <b>whole portal</b>. To bring back one file, use its version history instead.</div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px">System health</h2>
+        <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; overflow: hidden">
+          <sc-for list="{{health}}" as="h" hint-placeholder-count="7">
+            <div style="min-height: 48px; padding: 6px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eef2f9; font-size: 14px">
+              <span style="{{h.dot}}"></span><span style="flex: 1">{{h.k}}</span><span style="color: #33415e; text-align: right">{{h.v}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample figures.</p>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [['Overview', 'Admin-Overview.dc.html'], ['Employees', 'Admin-Users.dc.html'], ['Divisions & teams', 'Teams.dc.html'], ['Connected projects', 'Admin-Sync.dc.html'], ['Pull requests', 'PR-Inbox.dc.html'], ['Runners', 'Actions.dc.html'], ['Backups & system', 'Admin-System.dc.html'], ['Command line', 'Admin-CLI.dc.html']];
+    const cur = 'Backups & system';
+    const menu = items.map(([label, href]) => ({ label, href, style: 'min-height: 44px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; text-decoration: none; font-size: 15px; ' + (label === cur ? 'background: #e6ecf8; color: #0f1a2e; font-weight: 600' : 'color: #33415e') }));
+    const backups = [['Today, 03:00', '2.4 GB'], ['Thu 10 Dec, 03:00', '2.4 GB'], ['Wed 9 Dec, 03:00', '2.3 GB'], ['Tue 8 Dec, 03:00', '2.3 GB'], ['Mon 7 Dec, 03:00', '2.2 GB'], ['Sun 6 Dec, 03:00', '2.2 GB'], ['Sat 5 Dec, 03:00', '2.1 GB']].map(([when, size]) => ({ when, size }));
+    const g = 'width: 10px; height: 10px; flex: none; border-radius: 50%; background: #1a7f5a', a = 'width: 10px; height: 10px; flex: none; border-radius: 50%; background: #f2a11b';
+    const health = [[g, 'Website and SSL', 'renews in 54 days'], [g, 'Forgejo', 'current LTS · up 21 days'], [g, 'Database', 'Postgres 16 · 1.1 GB'], [g, 'Automation runner', 'online · idle'], [g, 'Disk', '38 of 160 GB'], [g, 'Memory', '2.9 of 8 GB'], [a, 'Email (SMTP)', 'off · logins shared by hand']].map(([dot, k, v]) => ({ dot, k, v }));
+    return { menu, backups, health };
+  }
+}
+</script>
+</body>
+</html>
