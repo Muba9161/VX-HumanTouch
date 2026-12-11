@@ -1,0 +1,28 @@
+{{/*
+  VorldX Human Touch override of Forgejo v15.0.13 templates/user/auth/signin.tmpl
+  (canvas: "Sign in · phone"). Adds the stacked logo above Forgejo's own sign-in
+  form and the access and home-screen notes below it; the form itself
+  (user/auth/signin_inner) is untouched. deploy/check-template-overrides.sh
+  flags this file when the upstream original changes.
+*/}}
+{{template "base/head" .}}
+<div role="main" aria-label="{{.Title}}" class="page-content user signin{{if .LinkAccountMode}} icon{{end}}">
+	<div class="ui middle very relaxed page grid">
+		<div class="column tw-flex tw-flex-col tw-gap-4 tw-max-w-2xl tw-m-auto">
+			{{if not .LinkAccountMode}}
+				<header class="vx-signin-brand">
+					<img src="{{AssetUrlPrefix}}/img/logo-vertical.svg" width="120" height="137" alt="VorldX Control Hub">
+					<p class="vx-signin-name">VorldX Human Touch</p>
+				</header>
+			{{end}}
+			{{template "user/auth/signin_inner" .}}
+			{{if not .LinkAccountMode}}
+				<div class="vx-signin-notes">
+					<p class="vx-signin-a2hs">Add to Home Screen from your browser's share or menu button to open the portal like an app.</p>
+					<p>Authorised VorldX employees only. Forgot your password? Ask your Knowledge Hub maintainer.</p>
+				</div>
+			{{end}}
+		</div>
+	</div>
+</div>
+{{template "base/footer" .}}
