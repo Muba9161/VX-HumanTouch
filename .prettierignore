@@ -1,0 +1,16 @@
+node_modules
+.next
+dist
+build
+coverage
+playwright-report
+test-results
+local-docs
+brand-source
+companion/drizzle
+# Forgejo templates are Go templates, not HTML Prettier understands.
+forgejo/custom/templates
+# Generated brand output: rewritten by `npm run brand`.
+forgejo/custom/public/assets/img
+*.generated.*
+*.md

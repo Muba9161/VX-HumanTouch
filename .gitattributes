@@ -1,0 +1,13 @@
+# Shell scripts run on Linux servers and in CI containers: keep LF on every checkout,
+# including Windows, or bash fails on the carriage returns.
+* text=auto eol=lf
+*.sh text eol=lf
+*.bash text eol=lf
+scripts/** text eol=lf
+
+# Binary brand assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary

@@ -1,0 +1,45 @@
+# Local-only documents: plans, analyses, reports, roadmaps and other generated .md/.pdf files.
+# See CLAUDE.md → "Generated Documents". Never commit this folder.
+local-docs/
+
+# Personal Claude Code settings. Never commit.
+.claude/settings.local.json
+
+# Dependencies and build output
+node_modules/
+.next/
+next-env.d.ts
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Test artefacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Runtime data on the server. The repository is cloned to /opt/vorldx-human-touch and
+# these directories live beside the code there; they hold repositories, databases,
+# credentials and backups, so they must never be committed.
+/forgejo-data/
+/runner-data/
+/admin-workspace/
+/backups/
+/run/
+/logs/
+*.log
+*.tmp
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
