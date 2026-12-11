@@ -1,0 +1,49 @@
+# Project -> VorldX Knowledge Hub.
+#
+# On every push to main that touches shared-knowledge-hub/ or
+# project-development-log/:
+#   - shared-knowledge-hub/ is mirrored to projects/<project>/ in the hub on the
+#     branch sync/<project>, and the open sync pull request is reused or opened;
+#   - new daily reports go straight to projects/<project>/project-development-log/.
+# Nothing outside those two folders ever leaves this repository.
+#
+# Loop guard: commits whose message contains [skip-sync] (the hub's own sync
+# pull requests) are not sent back. Added by the VorldX connect command.
+name: push-knowledge-to-hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "shared-knowledge-hub/**"
+      - "project-development-log/**"
+  workflow_dispatch:
+
+concurrency:
+  group: push-knowledge-to-hub
+  cancel-in-progress: false
+
+jobs:
+  push:
+    if: ${{ !contains(github.event.head_commit.message, '[skip-sync]') }}
+    runs-on: docker
+    timeout-minutes: 30
+    steps:
+      # The job image has Git and curl but not Git LFS.
+      - name: Tools
+        run: |
+          command -v git-lfs >/dev/null || { apt-get update -qq && apt-get install -y -qq git-lfs >/dev/null; }
+          git lfs install --skip-repo >/dev/null
+
+      - name: Check out (with Git LFS files)
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Send to the VorldX Knowledge Hub
+        env:
+          KNOWLEDGE_HUB_TOKEN: ${{ secrets.KNOWLEDGE_HUB_TOKEN }}
+        run: |
+          hub="$(sed -n 's/.*"hub_url": *"\([^"]*\)".*/\1/p' .vorldx/config.json)"
+          curl -fsSL "$hub/vorldx/kit/vorldx" -o "${RUNNER_TEMP:-/tmp}/vorldx"
+          bash "${RUNNER_TEMP:-/tmp}/vorldx" sync --ci
