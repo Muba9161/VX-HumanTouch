@@ -1,0 +1,10 @@
+# Who reviews what: Forgejo requests these reviewers automatically.
+# Patterns are regular expressions matched against the whole file path (no
+# leading slash); every matching line adds its reviewers.
+# Division lines are added by `vorldx-hub add-division`.
+.*               @VorldX/Knowledge-Maintainers
+corporate/.*     @VorldX/Executive-Admins
+_system/.*       @VorldX/Executive-Admins
+projects/.*      @VorldX/Executive-Admins
+
+# Divisions
