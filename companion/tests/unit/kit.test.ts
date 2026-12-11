@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { groupCommands, hubCommands, parseHubCommands } from '@/server/admin/cli-reference';
 import { errorScript, personalScript, shellQuote } from '@/server/connect/script';
@@ -49,6 +50,16 @@ describe('kit files', () => {
     expect(isKitScript('connect.sh')).toBe(true);
     expect(isKitScript('../.env')).toBe(false);
     expect(isKitScript('toString')).toBe(false);
+  });
+
+  it('serves project-kit files when VX_REPO_DIR is relative (local development)', async () => {
+    useTestEnv({
+      VX_REPO_DIR:
+        path.relative(process.cwd(), path.resolve(import.meta.dirname, '../../..')) || '.',
+    });
+    const file = await readProjectKitFile('ai-rules.md');
+    expect(file.body.length).toBeGreaterThan(0);
+    await expect(readProjectKitFile('../../.env')).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it('serves project-kit files and nothing outside it', async () => {

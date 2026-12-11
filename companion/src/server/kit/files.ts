@@ -20,8 +20,9 @@ export type KitScript = keyof typeof KIT_SCRIPTS;
 const PROJECT_KIT_DIR = 'seeds/project-kit';
 const MAX_KIT_FILE = 512 * 1024;
 
+/** Absolute, so the containment check below also holds for a relative VX_REPO_DIR (local dev). */
 function repoDir(): string {
-  return getServerEnv().VX_REPO_DIR;
+  return path.resolve(getServerEnv().VX_REPO_DIR);
 }
 
 export function isKitScript(name: string): name is KitScript {
