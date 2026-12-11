@@ -1,0 +1,727 @@
+#!/usr/bin/env bash
+#
+# vorldx: the VorldX Human Touch command for a connected project.
+#
+#   vorldx status                      the connection and the last sync
+#   vorldx sync                        send shared-knowledge-hub/ to the hub now
+#   vorldx log [--week]                write and send today's report (or the week's)
+#   vorldx history <file>              every saved version of a shared file
+#   vorldx restore <file> <version>    bring an older version back (pull request)
+#   vorldx disconnect                  stop syncing; keep the folders
+#   vorldx schedule <on|off|status>    the 19:00 daily-log job on this computer
+#
+# Installed to ~/.local/bin by the connect command; CI jobs download it from the
+# hub and run `vorldx sync --ci` / `vorldx log --ci`. Runs in bash 3.2+ on Linux,
+# macOS and Git Bash for Windows, and needs only git, git-lfs and curl (no jq).
+#
+# Only shared-knowledge-hub/ and project-development-log/ are ever sent.
+# Source code and everything else stay in the project.
+set -euo pipefail
+
+VORLDX_VERSION="1.0.0"
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/vorldx"
+CRED_FILE="$CONF_DIR/credentials"
+MARK_BEGIN="<!-- >>> VorldX Knowledge Hub >>> -->"
+MARK_END="<!-- <<< VorldX Knowledge Hub <<< -->"
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  G=$'\033[32m' Y=$'\033[33m' R=$'\033[31m' DIM=$'\033[2m' N=$'\033[0m'
+else
+  G="" Y="" R="" DIM="" N=""
+fi
+ok() { printf '%s✓%s %s\n' "$G" "$N" "$*"; }
+note() { printf '  %s%s%s\n' "$DIM" "$*" "$N"; }
+warn() { printf '%s!%s %s\n' "$Y" "$N" "$*" >&2; }
+die() {
+  printf '%s✗%s %s\n' "$R" "$N" "$*" >&2
+  exit 1
+}
+need() {
+  local c
+  for c in "$@"; do command -v "$c" >/dev/null 2>&1 || die "This needs '$c', which is not installed."; done
+}
+CI_MODE=""
+is_ci() { [[ -n "$CI_MODE${CI:-}${GITHUB_ACTIONS:-}${FORGEJO_ACTIONS:-}" ]]; }
+
+# --- project settings -----------------------------------------------------------
+
+find_root() {
+  local d="$PWD"
+  while :; do
+    if [[ -f "$d/.vorldx/config.json" ]]; then
+      printf '%s' "$d"
+      return 0
+    fi
+    [[ "$d" == / || -z "$d" ]] && return 1
+    d="$(dirname "$d")"
+  done
+}
+
+# .vorldx/config.json is flat (one "key": "value" per line), so sed reads it.
+cfg() {
+  sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$ROOT/.vorldx/config.json" | head -n1
+}
+
+set_timezone() {
+  case "$1" in
+    Asia/Kolkata | Asia/Calcutta) TZSPEC="IST-5:30" TZ_OFFSET="+05:30" TZ_LABEL="IST" ;;
+    *)
+      local z
+      z="$(TZ="$1" date +%z)"
+      TZSPEC="$1" TZ_OFFSET="${z:0:3}:${z:3:2}" TZ_LABEL="$(TZ="$1" date +%Z)"
+      ;;
+  esac
+}
+tzdate() { TZ="$TZSPEC" date "$@"; }
+days_ago() { TZ="$TZSPEC" date -d "-$1 days" +%F 2>/dev/null || TZ="$TZSPEC" date -v-"$1"d +%F; }
+pretty_date() { tzdate "+%A %e %b %Y" | tr -s ' '; }
+
+load_config() {
+  ROOT="$(find_root)" || die "This folder is not connected to VorldX (no .vorldx/config.json). In the hub, open Connect a project."
+  HUB_URL="$(cfg hub_url)"
+  HUB_URL="${HUB_URL%/}"
+  HUB_REPO="$(cfg hub_repo)"
+  PROJECT="$(cfg project)"
+  DIVISION="$(cfg division)"
+  HOST="$(cfg host)"
+  REPO_URL="$(cfg repo_url)"
+  LOG_TIME="$(cfg daily_log_time)"
+  [[ "$HUB_URL" =~ ^https?://[A-Za-z0-9.:-]+$ ]] || die "hub_url in .vorldx/config.json is not a web address."
+  [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "project in .vorldx/config.json is not a valid project name."
+  [[ "$HUB_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || HUB_REPO="VorldX/vorldx-knowledge-hub"
+  [[ "$LOG_TIME" =~ ^[0-2][0-9]:[0-5][0-9]$ ]] || LOG_TIME="19:00"
+  HUB_HOST="${HUB_URL#*://}"
+  local tz
+  tz="$(cfg timezone)"
+  set_timezone "${tz:-Asia/Kolkata}"
+}
+
+load_token() {
+  TOKEN="${KNOWLEDGE_HUB_TOKEN:-${VORLDX_TOKEN:-}}"
+  if [[ -z "$TOKEN" ]] && is_ci; then
+    die "The repository secret KNOWLEDGE_HUB_TOKEN is not set. Ask your Knowledge Hub maintainer for a new connect code."
+  fi
+  if [[ -z "$TOKEN" && -f "$CRED_FILE" ]]; then
+    TOKEN="$(awk -v h="$HUB_HOST" -v p="$PROJECT" '$1 == h && $2 == p {print $4; exit}' "$CRED_FILE")"
+    [[ -n "$TOKEN" ]] || TOKEN="$(awk -v h="$HUB_HOST" '$1 == h {print $4; exit}' "$CRED_FILE")"
+  fi
+  [[ -n "$TOKEN" ]] || die "No VorldX sign-in on this computer. In the hub, open Connect a project to get a new command."
+}
+
+# --- talking to the hub -----------------------------------------------------------
+
+# hub METHOD PATH [curl args...] -> RESP holds the body (key=value lines or text).
+# The token goes to curl on stdin, never on the command line. HUB_SOFT=1 returns
+# 1 on an error instead of stopping; HUB_CWD runs curl from that folder (file uploads).
+hub() {
+  local method="$1" path="$2" out code msg
+  shift 2
+  out="$(cd "${HUB_CWD:-.}" && printf 'header = "Authorization: token %s"\n' "$TOKEN" \
+    | curl -sS --config - -X "$method" -w '\n%{http_code}' -H 'Accept: text/plain' "$@" "$HUB_URL$path")" || {
+    [[ -n "${HUB_SOFT:-}" ]] && return 1
+    die "Could not reach $HUB_HOST. Check the internet connection and try again."
+  }
+  code="${out##*$'\n'}"
+  RESP="${out%$'\n'*}"
+  [[ "$RESP" == "$code" ]] && RESP=""
+  RESP="${RESP//$'\r'/}"
+  ((code < 400)) && return 0
+  [[ -n "${HUB_SOFT:-}" ]] && return 1
+  msg="$(kv error)"
+  case "$code" in
+    401) die "The hub did not accept this computer's sign-in. Reconnect from the hub (Connect a project)." ;;
+    403) die "${msg:-You do not have access to this.}" ;;
+    *) die "${msg:-The hub answered $code. Try again in a minute.}" ;;
+  esac
+}
+kv() { printf '%s\n' "$RESP" | sed -n "s/^$1=//p" | head -n1; }
+
+# git with the token as the hub's password: nothing is stored, nothing prompts.
+git_hub() {
+  VX_GIT_TOKEN="$TOKEN" GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git -c credential.helper= \
+    -c 'credential.helper=!f() { test "$1" = get && echo username=vorldx && echo "password=$VX_GIT_TOKEN"; }; f' \
+    -c core.autocrlf=false "$@"
+}
+
+in_git() { git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; }
+
+# --- sync ---------------------------------------------------------------------------
+
+# Daily reports from the last week and the two newest weekly summaries. The hub
+# keeps one copy of each and ignores a report it already has word for word.
+send_logs() {
+  local dir="$ROOT/project-development-log" f name since sent=0 weeks=0 w
+  [[ -d "$dir" ]] || return 0
+  since="$(days_ago 7)"
+  for w in "$dir"/weekly/*_Weekly-Summary.md; do [[ -f "$w" ]] && weeks=$((weeks + 1)); done
+  for f in "$dir"/*_Daily-Report.md "$dir"/weekly/*_Weekly-Summary.md; do
+    [[ -f "$f" ]] || continue
+    name="${f#"$dir"/}"
+    # Weekly summaries sort by date; only the newest two are sent.
+    if [[ "$name" == weekly/* ]]; then
+      weeks=$((weeks - 1))
+      ((weeks < 2)) || continue
+    fi
+    if [[ "$name" == *_Daily-Report.md && "${name:0:10}" < "$since" ]]; then continue; fi
+    if deliver_log "$f" "$name" 0; then sent=$((sent + 1)); fi
+  done
+  ((sent == 0)) || ok "Sent $sent report(s) → projects/$PROJECT/project-development-log/"
+}
+
+deliver_log() { # file name if_absent -> 0 when the hub's copy changed
+  HUB_CWD="$(dirname "$1")" hub POST /vorldx/api/logs --form-string "project=$PROJECT" \
+    --form-string "name=$2" --form-string "if_absent=$3" -F "file=@$(basename "$1");type=text/markdown"
+  [[ "$(kv delivered)" == 1 ]]
+}
+
+sync_identity() {
+  if is_ci; then
+    SYNC_NAME="VorldX Sync Bot" SYNC_EMAIL="vorldx-sync-bot@noreply.$HUB_HOST"
+  else
+    hub GET "/vorldx/api/whoami?format=shell"
+    SYNC_NAME="$(kv full_name)"
+    SYNC_EMAIL="$(kv user)@noreply.$HUB_HOST"
+    [[ -n "$SYNC_NAME" ]] || SYNC_NAME="$(kv user)"
+  fi
+}
+
+send_knowledge() {
+  local src="$ROOT/shared-knowledge-hub" work dest branch changed via=cli
+  is_ci && via=ci
+  WORK_TMP="$(mktemp -d)"
+  trap 'rm -rf "$WORK_TMP"' EXIT
+  work="$WORK_TMP/hub"
+
+  # Reuse the project's open sync pull request, if there is one.
+  hub GET "/vorldx/api/sync/hub-pr?project=$PROJECT&format=shell"
+  branch="$(kv branch)"
+  [[ -n "$branch" ]] || branch="sync/$PROJECT-$(tzdate +%Y%m%d-%H%M)"
+
+  # Only projects/<project>/ of the hub is downloaded, and no media: files are
+  # compared by their Git LFS fingerprints.
+  GIT_LFS_SKIP_SMUDGE=1 git_hub clone --quiet --depth 1 --filter=blob:none --no-checkout \
+    --branch main "$HUB_URL/$HUB_REPO.git" "$work" 2>"$WORK_TMP/err" \
+    || die "Could not open the Knowledge Hub repository: $(tail -n1 "$WORK_TMP/err")"
+  git -C "$work" lfs install --local --skip-smudge >/dev/null
+  GIT_LFS_SKIP_SMUDGE=1 git_hub -C "$work" sparse-checkout init --cone
+  GIT_LFS_SKIP_SMUDGE=1 git_hub -C "$work" sparse-checkout set "projects/$PROJECT"
+  GIT_LFS_SKIP_SMUDGE=1 git_hub -C "$work" checkout --quiet -B "$branch" origin/main
+
+  # Mirror: the hub folder becomes exactly the project folder (daily logs aside),
+  # so renames and deletions travel too.
+  dest="$work/projects/$PROJECT"
+  mkdir -p "$dest"
+  find "$dest" -mindepth 1 -maxdepth 1 ! -name project-development-log -exec rm -rf {} +
+  cp -R "$src/." "$dest/"
+  find "$dest" -type f \( -name .DS_Store -o -name Thumbs.db -o -name desktop.ini -o -name '~$*' \) -delete
+  git -C "$work" add -A -- "projects/$PROJECT"
+  # Totals for the hub's project list (files and size of the shared folder).
+  local files_total kb_total
+  files_total="$(find "$src" -type f ! -name .gitkeep ! -name .DS_Store | wc -l | tr -d ' ')"
+  kb_total="$(du -sk "$src" | cut -f1)"
+  if git -C "$work" diff --cached --quiet; then
+    HUB_SOFT=1 hub POST /vorldx/api/sync/events --form-string "project=$PROJECT" \
+      --form-string direction=project-to-hub --form-string status=unchanged --form-string "via=$via" \
+      --form-string "files_total=$files_total" --form-string "kb_total=$kb_total" || true
+    ok "Nothing new to send: the hub already has this version of shared-knowledge-hub/."
+    return 0
+  fi
+  changed="$(git -C "$work" diff --cached --name-only | wc -l | tr -d ' ')"
+  sync_identity
+  git -C "$work" -c "user.name=$SYNC_NAME" -c "user.email=$SYNC_EMAIL" commit --quiet \
+    -m "docs(sync): sync knowledge from $PROJECT [skip-sync]"
+  git_hub -C "$work" push --quiet --force origin "HEAD:refs/heads/$branch" 2>"$WORK_TMP/err" \
+    || die "The hub refused the upload: $(tail -n1 "$WORK_TMP/err")"
+  hub POST /vorldx/api/sync/hub-pr --form-string "project=$PROJECT" --form-string "branch=$branch" \
+    --form-string "files=$changed" --form-string "via=$via" \
+    --form-string "files_total=$files_total" --form-string "kb_total=$kb_total"
+  ok "Sent $changed changed file(s) → projects/$PROJECT/  (PR #$(kv pr_number))"
+  note "$(kv pr_url)"
+}
+
+cmd_sync() {
+  [[ "${1:-}" == --ci || -z "${1:-}" ]] || die "Usage: vorldx sync"
+  load_config
+  load_token
+  need git curl
+  git lfs version >/dev/null 2>&1 || die "Git LFS is not installed. Install it from https://git-lfs.com, then run vorldx sync again."
+  [[ -d "$ROOT/shared-knowledge-hub" ]] || die "There is no shared-knowledge-hub/ folder in $ROOT."
+  if ! is_ci && in_git && [[ -n "$(git -C "$ROOT" status --porcelain -- shared-knowledge-hub 2>/dev/null)" ]]; then
+    note "Sending the folder as it is now, including changes not yet committed."
+  fi
+  send_logs
+  send_knowledge
+}
+
+# --- daily log --------------------------------------------------------------------
+
+# Fills COMMITS ("subject<TAB>author"), PRS ("state<TAB>#n<TAB>title<TAB>author"),
+# SHARED (changed shared files) and NOTES for everything since DATE.
+collect() { # since-date
+  local since="$1T00:00:00$TZ_OFFSET"
+  COMMITS="" PRS="" SHARED="" NOTES=""
+  if in_git; then
+    # Every branch, so work not merged yet counts too; GitHub's 12345+name
+    # no-reply addresses become plain usernames.
+    COMMITS="$(git -C "$ROOT" log --branches --remotes --no-merges --since="$since" --format='%s%x09%al' 2>/dev/null \
+      | awk -F'\t' -v OFS='\t' '{sub(/^[0-9]+\+/, "", $2)} !seen[$0]++' || true)"
+    SHARED="$(git -C "$ROOT" log --branches --remotes --since="$since" --name-only --format= -- shared-knowledge-hub 2>/dev/null \
+      | sed '/^$/d; s#^shared-knowledge-hub/##' | sort -u || true)"
+  elif [[ -d "$ROOT/shared-knowledge-hub" ]]; then
+    SHARED="$(cd "$ROOT/shared-knowledge-hub" && find . -type f -newermt "$1 00:00" 2>/dev/null | sed 's#^\./##' | sort || true)"
+  fi
+  case "$HOST" in
+    github)
+      if command -v gh >/dev/null 2>&1; then
+        local repo="${REPO_URL#https://github.com/}"
+        PRS="$(gh pr list --repo "${repo%.git}" --state all --limit 50 --search "updated:>=$1" \
+          --json number,title,state,author \
+          --jq '.[] | [(.state | ascii_downcase), "#\(.number)", .title, .author.login] | @tsv' 2>/dev/null || true)"
+      fi
+      ;;
+    forgejo)
+      if HUB_SOFT=1 hub GET "/vorldx/api/projects/$PROJECT/prs?since=$1&format=text"; then PRS="$RESP"; fi
+      ;;
+  esac
+  local notes="$ROOT/project-development-log/notes.md"
+  if [[ -f "$notes" ]] && notes_are_current "$notes" "$since"; then
+    NOTES="$(sed -e 's/^[[:space:]]*[-*][[:space:]]*//' -e '/^#/d' -e '/^[[:space:]]*$/d' "$notes")"
+  fi
+}
+
+# notes.md counts when it changed since the start of the period.
+notes_are_current() { # file since
+  if in_git && git -C "$ROOT" ls-files --error-unmatch "$1" >/dev/null 2>&1; then
+    [[ -n "$(git -C "$ROOT" status --porcelain -- "$1")" || -n "$(git -C "$ROOT" log -1 --since="$2" --format=%h -- "$1")" ]]
+  else
+    [[ -n "$(find "$1" -newermt "${2%%T*} 00:00" 2>/dev/null)" ]]
+  fi
+}
+
+count_lines() { if [[ -z "$1" ]]; then echo 0; else printf '%s\n' "$1" | wc -l | tr -d ' '; fi; }
+bullets() { if [[ -z "$1" ]]; then echo "- $2"; else printf '%s\n' "$1" | sed 's/^/- /'; fi; }
+
+# Plain sections, used when no AI tool is installed (and always in CI).
+plain_sections() { # done-heading
+  local finished progress blocked next
+  finished="$( {
+    printf '%s\n' "$PRS" | awk -F'\t' '$1 == "merged" {printf "%s (%s, %s)\n", $3, $2, $4}'
+    printf '%s\n' "$COMMITS" | awk -F'\t' 'NF {printf "%s (%s)\n", $1, $2}' | head -n 15
+    printf '%s\n' "$SHARED" | awk 'NF {printf "Shared folder: %s updated\n", $0}' | head -n 10
+  } | sed '/^$/d')"
+  progress="$( {
+    printf '%s\n' "$PRS" | awk -F'\t' '$1 == "open" {printf "%s (%s, %s) in review\n", $3, $2, $4}'
+    printf '%s\n' "$NOTES" | grep -viE '^(blocked|blocker|risk|risky|waiting|next)([^[:alnum:]]|$)' || true
+  } | sed '/^$/d')"
+  blocked="$(printf '%s\n' "$NOTES" | grep -iE '^(blocked|blocker|risk|risky|waiting)([^[:alnum:]]|$)' || true)"
+  next="$(printf '%s\n' "$NOTES" | grep -iE '^next([^[:alnum:]]|$)' | sed -E 's/^[Nn][Ee][Xx][Tt][[:space:]]*:?[[:space:]]*//' || true)"
+  printf '## %s\n%s\n\n## In progress\n%s\n\n## Blocked or risky\n%s\n\n## Next\n%s\n' \
+    "$1" "$(bullets "$finished" "Nothing recorded.")" "$(bullets "$progress" "Nothing recorded.")" \
+    "$(bullets "$blocked" "Nothing reported.")" "$(bullets "$next" "Nothing noted.")"
+}
+
+# Claude Code, else Codex, writes the four sections from the same material.
+ai_sections() { # done-heading period-label
+  local data prompt out
+  [[ -z "${VORLDX_NO_AI:-}" ]] || return 1
+  data="Project: $PROJECT
+Period: $2
+Commits (subject, author):
+${COMMITS:-none}
+Pull requests (state, number, title, author):
+${PRS:-none}
+Changed files in shared-knowledge-hub/:
+${SHARED:-none}
+Notes from the team:
+${NOTES:-none}"
+  prompt="Write the body of a progress report for the software project \"$PROJECT\" ($2) from the material below.
+Use exactly these four Markdown headings, in this order and nothing else: \"## $1\", \"## In progress\", \"## Blocked or risky\", \"## Next\".
+Under each write one to five short bullet points (\"- \") in plain language that a manager who does not code can follow. Credit people by username in parentheses. No code, no file paths except shared documents. If a section has nothing, write \"- Nothing reported.\"
+Output only the four sections."
+  if command -v claude >/dev/null 2>&1; then
+    out="$(printf '%s\n' "$data" | run_limited claude -p "$prompt" 2>/dev/null)" || return 1
+  elif command -v codex >/dev/null 2>&1; then
+    out="$(run_limited codex exec "$prompt
+
+$(printf '%s' "$data" | head -c 12000)" 2>/dev/null)" || return 1
+  else
+    return 1
+  fi
+  out="$(printf '%s\n' "$out" | sed -n "/^## $1/,\$p")"
+  local h
+  for h in "## $1" "## In progress" "## Blocked or risky" "## Next"; do
+    printf '%s\n' "$out" | grep -qx "$h" || return 1
+  done
+  printf '%s\n' "$out"
+}
+run_limited() { if command -v timeout >/dev/null 2>&1; then timeout 240 "$@"; else "$@"; fi; }
+
+report_status() {
+  if printf '%s\n' "$NOTES" | grep -qiE '^(blocked|blocker|waiting)([^[:alnum:]]|$)'; then
+    echo "Blocked"
+  elif [[ -z "$COMMITS$PRS$SHARED$NOTES" ]]; then
+    echo "Quiet day"
+  else
+    echo "On track"
+  fi
+}
+
+cmd_log() {
+  local week=0 ci=0 a
+  for a in "$@"; do
+    case "$a" in
+      --week) week=1 ;;
+      --ci) ci=1 ;;
+      *) die "Usage: vorldx log [--week]" ;;
+    esac
+  done
+  load_config
+  load_token
+  need curl
+  local since name title period heading
+  if ((week)); then
+    since="$(days_ago $(($(tzdate +%u) - 1)))"
+    name="weekly/$(tzdate +%G)-W$(tzdate +%V)_Weekly-Summary.md"
+    title="$PROJECT · Week $(tzdate +%V), $(tzdate +%G)"
+    period="the week from $since to $(tzdate +%F)"
+    heading="Done this week"
+  else
+    since="$(tzdate +%F)"
+    name="$(tzdate +%F)_Daily-Report.md"
+    title="$PROJECT · $(pretty_date)"
+    period="$(tzdate +%F)"
+    heading="Done today"
+  fi
+  collect "$since"
+
+  local commits prs people status sections file
+  commits="$(count_lines "$COMMITS")"
+  prs="$(count_lines "$PRS")"
+  people="$( { printf '%s\n' "$COMMITS" | cut -f2; printf '%s\n' "$PRS" | cut -f4; } | sed '/^$/d' | sort -u)"
+  status="$(report_status)"
+  if ((ci)) || ! sections="$(ai_sections "$heading" "$period")"; then
+    sections="$(plain_sections "$heading")"
+  fi
+
+  file="$ROOT/project-development-log/$name"
+  mkdir -p "$(dirname "$file")"
+  {
+    printf -- '---\nproject: %s\n' "$PROJECT"
+    if ((week)); then printf 'week: %s-W%s\n' "$(tzdate +%G)" "$(tzdate +%V)"; else printf 'date: %s\n' "$since"; fi
+    printf 'status: %s\ncommits: %s\npull_requests: %s\npeople: [%s]\n---\n\n' \
+      "$status" "$commits" "$prs" "$(printf '%s\n' "$people" | sed '/^$/d' | paste -sd, - | sed 's/,/, /g')"
+    printf '# %s\n\n' "$title"
+    printf 'Written at %s by vorldx log · %s commits · %s pull requests · %s people\n\n' \
+      "$(tzdate +%H:%M)" "$commits" "$prs" "$(count_lines "$people")"
+    printf '%s\n' "$sections"
+  } >"$file"
+  ok "Wrote project-development-log/$name · $status"
+
+  if deliver_log "$file" "$name" "$ci"; then
+    ok "Sent to the hub → projects/$PROJECT/project-development-log/"
+  elif ((ci)); then
+    ok "The hub already has this report from vorldx log; nothing to do."
+  else
+    ok "The hub already has this exact report."
+  fi
+}
+
+# --- versions ---------------------------------------------------------------------
+
+# A file in shared-knowledge-hub/ (as a path from here, from the project root or
+# from inside the folder) -> its path in the hub.
+hub_path() {
+  local p="$1" abs
+  if [[ -e "$p" ]]; then
+    abs="$(cd "$(dirname "$p")" && pwd)/$(basename "$p")"
+    [[ "$abs" == "$ROOT/shared-knowledge-hub/"* ]] || die "$1 is not inside shared-knowledge-hub/. Only that folder has versions in the hub."
+    p="${abs#"$ROOT/shared-knowledge-hub/"}"
+  else
+    p="${p#./}"
+    p="${p#shared-knowledge-hub/}"
+  fi
+  [[ -n "$p" && "$p" != /* && "$p" != *..* ]] || die "Give a file inside shared-knowledge-hub/, e.g. SOPs/2026-12-11_10-00_Onboarding.md"
+  printf 'projects/%s/%s' "$PROJECT" "$p"
+}
+
+cmd_history() {
+  [[ $# -eq 1 ]] || die "Usage: vorldx history <file>"
+  load_config
+  load_token
+  local path
+  path="$(hub_path "$1")"
+  hub GET /vorldx/api/versions/history -G --data-urlencode "repo=$HUB_REPO" --data-urlencode "path=$path" \
+    --data-urlencode "format=text"
+  if [[ -z "$RESP" ]]; then
+    note "No saved versions of $1 in the hub yet. It appears after the next sync is merged."
+    return 0
+  fi
+  printf '%-9s %-17s %-16s %s\n' VERSION DATE BY CHANGE
+  printf '%s\n' "$RESP" | while IFS=$'\t' read -r sha when who msg; do
+    printf '%-9s %-17s %-16s %s\n' "${sha:0:8}" "$when" "$who" "$msg"
+  done
+  note "To bring one back: vorldx restore $1 <version>"
+}
+
+cmd_restore() {
+  local reason=""
+  local -a pos=()
+  while (($#)); do
+    case "$1" in
+      --reason) reason="${2:-}"; shift 2 ;;
+      *) pos+=("$1"); shift ;;
+    esac
+  done
+  [[ ${#pos[@]} -eq 2 ]] || die "Usage: vorldx restore <file> <version> [--reason \"why\"]"
+  [[ "${pos[1]}" =~ ^[0-9a-f]{7,40}$ ]] || die "'${pos[1]}' is not a version. See: vorldx history ${pos[0]}"
+  load_config
+  load_token
+  if [[ -z "$reason" && -t 0 ]]; then
+    read -r -p "Why go back to this version? (one line, shown to the reviewer) " reason || true
+  fi
+  hub POST /vorldx/api/versions/restore --form-string "repo=$HUB_REPO" --form-string "path=$(hub_path "${pos[0]}")" \
+    --form-string "version=${pos[1]}" --form-string "reason=${reason:-Restored with vorldx restore}"
+  ok "Restore opened as pull request #$(kv pr_number)"
+  note "$(kv pr_url)"
+  note "Once a maintainer approves it, the old version comes back to this project through the usual sync."
+}
+
+# --- the 19:00 job ------------------------------------------------------------------
+
+os_kind() {
+  case "$(uname -s)" in
+    Darwin) echo macos ;;
+    MINGW* | MSYS* | CYGWIN*) echo windows ;;
+    *) echo linux ;;
+  esac
+}
+job_id() { echo "vorldx-log-$PROJECT"; }
+job_script() { echo "$CONF_DIR/jobs/$PROJECT.sh"; }
+# The user's crontab without this project's line (crontab ends each line with "# <job id>").
+cron_without_job() {
+  crontab -l 2>/dev/null | awk -v m="# $(job_id)" 'length($0) < length(m) || substr($0, length($0) - length(m) + 1) != m' || true
+}
+cron_has_job() {
+  crontab -l 2>/dev/null | awk -v m="# $(job_id)" 'substr($0, length($0) - length(m) + 1) == m {f = 1} END {exit !f}'
+}
+win_task() { echo "VorldX\\Daily log $PROJECT"; }
+
+# LOG_TIME in the project's timezone, as this computer's local HH:MM.
+local_log_time() {
+  local day off epoch
+  day="$(tzdate +%F)"
+  off="${TZ_OFFSET/:/}"
+  epoch="$(date -d "$day $LOG_TIME $TZ_OFFSET" +%s 2>/dev/null || date -j -f '%Y-%m-%d %H:%M %z' "$day $LOG_TIME $off" +%s)"
+  date -d "@$epoch" +%H:%M 2>/dev/null || date -r "$epoch" +%H:%M
+}
+
+schedule_on() {
+  local script hm hh mm self
+  self="$(command -v vorldx 2>/dev/null || echo "$HOME/.local/bin/vorldx")"
+  [[ "$ROOT" != *"'"* ]] || die "The project path contains a quote ('), which the scheduler cannot use."
+  script="$(job_script)"
+  mkdir -p "$(dirname "$script")" "$CONF_DIR/logs"
+  {
+    printf '#!/usr/bin/env bash\n# VorldX daily log for %s. Written by vorldx schedule on.\n' "$PROJECT"
+    printf "export PATH='%s'\n" "${PATH//\'/}"
+    printf "cd '%s' || exit 1\n" "$ROOT"
+    printf "{ date; %s'%s' log; } >>'%s/logs/%s.log' 2>&1\n" \
+      "$([[ "$HOST" == folder ]] && printf "'%s' sync; " "$self")" "$self" "$CONF_DIR" "$PROJECT"
+  } >"$script"
+  chmod 700 "$script"
+  hm="$(local_log_time)"
+  hh="${hm%%:*}" mm="${hm##*:}"
+  case "$(os_kind)" in
+    linux)
+      need crontab
+      { cron_without_job
+        printf '%d %d * * 1-5 /bin/bash %s # %s\n' "$((10#$mm))" "$((10#$hh))" "'$script'" "$(job_id)"; } | crontab -
+      ;;
+    macos)
+      local plist d
+      plist="$HOME/Library/LaunchAgents/com.vorldx.$(job_id).plist"
+      mkdir -p "$(dirname "$plist")"
+      {
+        printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        printf '<plist version="1.0"><dict>\n<key>Label</key><string>com.vorldx.%s</string>\n' "$(job_id)"
+        printf '<key>ProgramArguments</key><array><string>/bin/bash</string><string>%s</string></array>\n' "$script"
+        printf '<key>StartCalendarInterval</key><array>\n'
+        for d in 1 2 3 4 5; do
+          printf '<dict><key>Weekday</key><integer>%d</integer><key>Hour</key><integer>%d</integer><key>Minute</key><integer>%d</integer></dict>\n' \
+            "$d" "$((10#$hh))" "$((10#$mm))"
+        done
+        printf '</array>\n</dict></plist>\n'
+      } >"$plist"
+      launchctl unload "$plist" >/dev/null 2>&1 || true
+      launchctl load -w "$plist"
+      ;;
+    windows)
+      local bash_exe
+      bash_exe="$(cygpath -w "$(command -v bash)")"
+      schtasks //Create //F //SC WEEKLY //D MON,TUE,WED,THU,FRI //ST "$hm" //TN "$(win_task)" \
+        //TR "\"$bash_exe\" \"$(cygpath -w "$script")\"" >/dev/null
+      ;;
+  esac
+  ok "Daily log: on · weekdays at $LOG_TIME $TZ_LABEL$([[ "$hm" != "$LOG_TIME" ]] && echo " ($hm on this computer)")"
+}
+
+schedule_off() {
+  case "$(os_kind)" in
+    linux)
+      if command -v crontab >/dev/null 2>&1 && cron_has_job; then cron_without_job | crontab -; fi
+      ;;
+    macos)
+      local plist
+      plist="$HOME/Library/LaunchAgents/com.vorldx.$(job_id).plist"
+      if [[ -f "$plist" ]]; then
+        launchctl unload "$plist" >/dev/null 2>&1 || true
+        rm -f "$plist"
+      fi
+      ;;
+    windows) schtasks //Delete //F //TN "$(win_task)" >/dev/null 2>&1 || true ;;
+  esac
+  rm -f "$(job_script)"
+}
+
+schedule_is_on() {
+  case "$(os_kind)" in
+    linux) cron_has_job ;;
+    macos) [[ -f "$HOME/Library/LaunchAgents/com.vorldx.$(job_id).plist" ]] ;;
+    windows) schtasks //Query //TN "$(win_task)" >/dev/null 2>&1 ;;
+  esac
+}
+
+next_report() {
+  local dow now
+  dow="$(tzdate +%u)" now="$(tzdate +%H:%M)"
+  if ((dow <= 5)) && [[ "$now" < "$LOG_TIME" ]]; then
+    echo "today $LOG_TIME"
+  elif ((dow <= 4 || dow == 7)); then
+    echo "tomorrow $LOG_TIME"
+  else
+    echo "Monday $LOG_TIME"
+  fi
+}
+
+cmd_schedule() {
+  load_config
+  case "${1:-status}" in
+    on) schedule_on ;;
+    off)
+      schedule_off
+      ok "Daily log job removed from this computer."
+      [[ "$HOST" == folder ]] || note "The CI fallback still writes a plain report at $LOG_TIME on working days."
+      ;;
+    status) if schedule_is_on; then echo "Daily log: on · next report $(next_report)"; else echo "Daily log: off on this computer"; fi ;;
+    *) die "Usage: vorldx schedule <on|off|status>" ;;
+  esac
+}
+
+# --- status and disconnect ----------------------------------------------------------
+
+cmd_status() {
+  load_config
+  load_token
+  hub GET "/vorldx/api/projects/$PROJECT?format=shell"
+  echo "Connected to $HUB_HOST as $(kv viewer) · project $PROJECT${DIVISION:+ · division $DIVISION}"
+  case "$(kv status)" in
+    disconnected) warn "This project was disconnected in the hub. Reconnect it from Connect a project." ;;
+    paused) warn "Sync is paused by an administrator." ;;
+  esac
+  if [[ -n "$(kv last_sync_at)" ]]; then
+    echo "Last sync $(kv last_sync_ago) · $(kv files) files · $(kv size_human) (LFS)"
+  else
+    echo "Not synced yet · run: vorldx sync"
+  fi
+  if schedule_is_on; then
+    echo "Daily log: on · next report $(next_report)"
+  elif [[ "$HOST" != folder ]]; then
+    echo "Daily log: from CI at $LOG_TIME $TZ_LABEL on working days · turn on the local job: vorldx schedule on"
+  else
+    echo "Daily log: off · turn it on: vorldx schedule on"
+  fi
+}
+
+# Remove the VorldX block from an AI rules file; delete the file if nothing is left.
+strip_rules() {
+  local f="$1"
+  [[ -f "$f" ]] || return 0
+  awk -v b="$MARK_BEGIN" -v e="$MARK_END" '$0 == b {skip = 1; next} $0 == e {skip = 0; next} !skip' "$f" >"$f.vorldx-tmp"
+  if [[ -z "$(tr -d '[:space:]' <"$f.vorldx-tmp")" ]]; then rm -f "$f" "$f.vorldx-tmp"; else mv "$f.vorldx-tmp" "$f"; fi
+}
+
+cmd_disconnect() {
+  load_config
+  load_token
+  if [[ -t 0 ]]; then
+    local answer=""
+    read -r -p "Stop syncing $PROJECT with the VorldX Knowledge Hub? The folders stay. [y/N] " answer || true
+    [[ "$answer" =~ ^[Yy] ]] || die "Nothing changed."
+  fi
+  hub POST "/vorldx/api/projects/$PROJECT/disconnect"
+  schedule_off
+  local f
+  for f in .github/workflows/push-knowledge-to-hub.yml .github/workflows/daily-development-log.yml \
+    .forgejo/workflows/push-knowledge-to-hub.yml .forgejo/workflows/daily-development-log.yml; do
+    rm -f "$ROOT/$f"
+  done
+  strip_rules "$ROOT/CLAUDE.md"
+  strip_rules "$ROOT/AGENTS.md"
+  rm -f "$ROOT/.vorldx/config.json"
+  rmdir "$ROOT/.vorldx" 2>/dev/null || true
+  if [[ -f "$CRED_FILE" ]]; then
+    awk -v h="$HUB_HOST" -v p="$PROJECT" '!($1 == h && $2 == p)' "$CRED_FILE" >"$CRED_FILE.tmp"
+    mv "$CRED_FILE.tmp" "$CRED_FILE"
+    chmod 600 "$CRED_FILE"
+  fi
+  ok "Stopped syncing $PROJECT. shared-knowledge-hub/ and project-development-log/ stay here."
+  note "Removed the sync workflows, the hub rules in CLAUDE.md / AGENTS.md and .vorldx/config.json."
+  if in_git; then note "Commit those removals when convenient. projects/$PROJECT/ stays in the hub."; fi
+}
+
+usage() {
+  cat <<EOF
+vorldx $VORLDX_VERSION · VorldX Human Touch
+
+Everyday commands
+  git push                          syncs automatically if the project is on GitHub or Forgejo
+  vorldx sync                       sends the folder now, even from a project that isn't in Git
+  vorldx status                     shows the connection and the last sync
+  vorldx log                        writes today's progress report now
+  vorldx log --week                 a one-page summary of the week
+  vorldx disconnect                 stops syncing; keeps the folder
+
+Versions
+  vorldx history <file>             every saved version of a shared file
+  vorldx restore <file> <version>   brings one back (opens a pull request)
+
+This computer
+  vorldx schedule <on|off|status>   the 19:00 daily-log job
+
+Only shared-knowledge-hub/ and project-development-log/ are ever sent.
+Source code and everything else stay in the project.
+EOF
+}
+
+main() {
+  local cmd="${1:-help}" a
+  [[ $# -gt 0 ]] && shift
+  for a in "$@"; do [[ "$a" == --ci ]] && CI_MODE=1; done
+  case "$cmd" in
+    status) cmd_status "$@" ;;
+    sync) cmd_sync "$@" ;;
+    log) cmd_log "$@" ;;
+    history) cmd_history "$@" ;;
+    restore) cmd_restore "$@" ;;
+    schedule) cmd_schedule "$@" ;;
+    disconnect) cmd_disconnect "$@" ;;
+    version | --version) echo "vorldx $VORLDX_VERSION" ;;
+    help | -h | --help) usage ;;
+    *)
+      usage >&2
+      exit 64
+      ;;
+  esac
+}
+
+main "$@"
