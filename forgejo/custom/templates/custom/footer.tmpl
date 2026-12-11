@@ -1,0 +1,9 @@
+{{/*
+  VorldX Human Touch: loaded after Forgejo's own script. vorldx-enhance.js adds
+  the Versions / Compare / Restore links and the Executive-Admins console link.
+  It only reads the page; every action it links to is checked again by the
+  companion service on the server.
+*/}}
+<script src="{{AssetUrlPrefix}}/js/vorldx-enhance.js?v={{template "custom/vorldx_version"}}" defer
+  data-signed-in="{{if .IsSigned}}1{{end}}"
+  data-site-admin="{{if .IsAdmin}}1{{end}}"></script>

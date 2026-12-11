@@ -1,0 +1,320 @@
+/*
+ * VorldX Human Touch: brand layer for Forgejo.
+ *
+ * Forgejo's own theme files define --color-* on :root. This file maps them to
+ * the --vx-* tokens in vorldx-tokens.css (generated from the logo), with a
+ * higher-specificity selector so it wins in every forgejo-* theme. Because the
+ * --vx-* values already change with the colour scheme, one mapping serves the
+ * light, dark and auto themes. app.ini limits THEMES to the forgejo-* themes.
+ */
+
+:root[data-theme^='forgejo-'] {
+  /* primary: links, primary buttons, focus, active tabs */
+  --color-primary: var(--vx-primary);
+  --color-primary-contrast: var(--vx-primary-contrast);
+  --color-primary-hover: var(--vx-primary-hover);
+  --color-primary-active: var(--vx-primary-active);
+  --color-primary-dark-1: var(--vx-primary-dark-1);
+  --color-primary-dark-2: var(--vx-primary-dark-2);
+  --color-primary-dark-3: var(--vx-primary-dark-3);
+  --color-primary-dark-4: var(--vx-primary-dark-4);
+  --color-primary-dark-5: var(--vx-primary-dark-5);
+  --color-primary-dark-6: var(--vx-primary-dark-6);
+  --color-primary-dark-7: var(--vx-primary-dark-7);
+  --color-primary-light-1: var(--vx-primary-light-1);
+  --color-primary-light-2: var(--vx-primary-light-2);
+  --color-primary-light-3: var(--vx-primary-light-3);
+  --color-primary-light-4: var(--vx-primary-light-4);
+  --color-primary-light-5: var(--vx-primary-light-5);
+  --color-primary-light-6: var(--vx-primary-light-6);
+  --color-primary-light-7: var(--vx-primary-light-7);
+  --color-primary-alpha-10: var(--vx-primary-alpha-10);
+  --color-primary-alpha-20: var(--vx-primary-alpha-20);
+  --color-primary-alpha-30: var(--vx-primary-alpha-30);
+  --color-primary-alpha-40: var(--vx-primary-alpha-40);
+  --color-primary-alpha-50: var(--vx-primary-alpha-50);
+  --color-primary-alpha-60: var(--vx-primary-alpha-60);
+  --color-primary-alpha-70: var(--vx-primary-alpha-70);
+  --color-primary-alpha-80: var(--vx-primary-alpha-80);
+  --color-primary-alpha-90: var(--vx-primary-alpha-90);
+  --color-accent: var(--vx-primary);
+  --color-gold: var(--vx-secondary);
+
+  /* surfaces, in the hue of the globe */
+  --color-body: var(--vx-body);
+  --color-secondary-nav-bg: var(--vx-body);
+  --color-box-body: var(--vx-surface);
+  --color-box-header: var(--vx-surface-strong);
+  --color-box-body-highlight: var(--vx-hover);
+  --color-card: var(--vx-surface);
+  --color-menu: var(--vx-surface-raised);
+  --color-header-wrapper: var(--vx-surface);
+  --color-footer: var(--vx-surface);
+  --color-input-background: var(--vx-surface-raised);
+  --color-button: var(--vx-surface-strong);
+  --color-hover: var(--vx-hover);
+  --color-active: var(--vx-hover);
+  --color-secondary-bg: var(--vx-surface-strong);
+  --color-code-bg: var(--vx-surface);
+  --color-markup-code-block: var(--vx-surface-strong);
+  --color-timeline: var(--vx-border);
+  --color-text: var(--vx-text);
+
+  /* the navigation bar is the logo's deep ocean blue in both schemes */
+  --color-nav-bg: var(--vx-nav-bg);
+  --color-nav-hover-bg: var(--vx-nav-hover-bg);
+}
+
+/* ---------- navigation bar ---------- */
+
+#navbar {
+  border-bottom: 0;
+  color: var(--vx-nav-text);
+}
+
+/* Only the bar's own items turn light; the dropdown panels keep page colours. */
+#navbar > .navbar-left > .item,
+#navbar > .navbar-left > .navbar-mobile-right > .item,
+#navbar > .navbar-right > .item,
+#navbar > .navbar-right > details > summary {
+  color: var(--vx-nav-text);
+}
+
+#navbar > .navbar-left > .item:hover,
+#navbar > .navbar-left > .item.active,
+#navbar > .navbar-right > .item:hover,
+#navbar > .navbar-right > details > summary:hover {
+  background: var(--vx-nav-hover-bg);
+  color: var(--vx-nav-text);
+}
+
+#navbar > .navbar-left > .item.active {
+  box-shadow: inset 0 -3px 0 var(--vx-accent);
+}
+
+#navbar #navbar-expand-toggle {
+  background: transparent;
+  color: var(--vx-nav-text);
+}
+
+#navbar :focus-visible {
+  outline: 2px solid var(--vx-nav-text);
+  outline-offset: -2px;
+}
+
+/* The logo is a horizontal lockup, so let it keep its width. */
+#navbar-logo img {
+  width: auto;
+  height: 30px;
+  max-width: 190px;
+}
+
+/* Forgejo's help link points at forgejo.org; staff get help from the hub. */
+#navbar a[href^='https://forgejo.org'] {
+  display: none;
+}
+
+/* ---------- footer ---------- */
+
+.page-footer {
+  border-top: 1px solid var(--vx-border);
+}
+
+.page-footer .vx-copyright {
+  color: var(--color-text-light-2);
+}
+
+/* ---------- login portal (home.tmpl) ---------- */
+
+.vx-portal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 160px);
+  min-height: calc(100dvh - 160px);
+  padding: 32px 16px;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, var(--vx-primary-alpha-10), transparent 70%),
+    var(--vx-body);
+}
+
+.vx-portal-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 32px 32px;
+  text-align: center;
+  background: var(--vx-surface-raised);
+  border: 1px solid var(--vx-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px -18px var(--vx-primary-alpha-40);
+}
+
+.vx-portal-logo {
+  display: block;
+  width: 180px;
+  height: auto;
+  margin: 0 auto 24px;
+}
+
+:root[data-theme='forgejo-dark'] .vx-portal-logo {
+  content: url('../img/logo-vertical-on-dark.svg');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='forgejo-auto'] .vx-portal-logo {
+    content: url('../img/logo-vertical-on-dark.svg');
+  }
+}
+
+.vx-portal-title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--vx-text);
+}
+
+.vx-portal-lede {
+  margin: 0 0 28px;
+  color: var(--vx-text-muted);
+  line-height: 1.5;
+}
+
+.ui.primary.button.vx-portal-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.vx-portal-notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 24px 0 0;
+  padding: 12px;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--vx-text-muted);
+  background: var(--vx-surface);
+  border-radius: 10px;
+}
+
+.vx-portal-notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--vx-secondary);
+}
+
+.vx-portal-help {
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  color: var(--vx-text-muted);
+}
+
+/* ---------- panels added by vorldx-enhance.js ---------- */
+
+.vx-panel {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--vx-border);
+  border-left: 4px solid var(--vx-primary);
+  border-radius: 8px;
+  background: var(--vx-surface);
+  color: var(--vx-text);
+}
+
+.vx-panel--warning {
+  border-left-color: var(--vx-warning);
+  background: var(--vx-warning-soft);
+}
+
+.vx-panel h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.vx-panel p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.vx-panel ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.vx-panel code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--vx-surface-strong);
+  overflow-wrap: anywhere;
+}
+
+.vx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vx-actions .ui.button {
+  margin: 0;
+}
+
+.vx-version-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ---------- sign-in page (user/auth/signin.tmpl) ---------- */
+
+.vx-signin-brand {
+  text-align: center;
+}
+
+.vx-signin-brand img {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+:root[data-theme='forgejo-dark'] .vx-signin-brand img {
+  content: url('../img/logo-vertical-on-dark.svg');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='forgejo-auto'] .vx-signin-brand img {
+    content: url('../img/logo-vertical-on-dark.svg');
+  }
+}
+
+.vx-signin-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--vx-text);
+}
+
+.vx-signin-notes {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--vx-text-muted);
+}
+
+.vx-signin-notes p {
+  margin: 0 0 6px;
+}
+
+/* The home-screen tip only matters on phones and tablets. */
+@media (min-width: 769px) {
+  .vx-signin-a2hs {
+    display: none;
+  }
+}

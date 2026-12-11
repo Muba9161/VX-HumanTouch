@@ -1,0 +1,18 @@
+{{/*
+  VorldX Human Touch: added to <head> on every Forgejo page, after Forgejo's own
+  stylesheets, so the brand tokens override the stock theme variables.
+  The viewport tag repeats Forgejo's with viewport-fit=cover added; browsers use
+  the last one, which lets the notch-safe padding in vorldx-mobile.css work.
+*/}}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Human Touch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+{{template "custom/vorldx_brand_meta" .}}
+<link rel="apple-touch-icon" href="{{AssetUrlPrefix}}/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="{{AssetUrlPrefix}}/img/favicon-32.png">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-tokens.css?v={{template "custom/vorldx_version"}}">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-brand.css?v={{template "custom/vorldx_version"}}">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-mobile.css?v={{template "custom/vorldx_version"}}">

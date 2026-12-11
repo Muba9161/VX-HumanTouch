@@ -1,0 +1,15 @@
+{{/*
+  Shown in the merge box of a merged PR. "Undo this change" opens the companion
+  service, which asks for a reason and then opens a new pull request that
+  reverses this one. The undo is reviewed like any change and can itself be
+  undone; the companion checks the user's write access before doing anything.
+*/}}
+{{if .IsSigned}}
+<section class="vx-panel vx-undo" aria-labelledby="vx-undo-title">
+	<h3 id="vx-undo-title">Need to go back?</h3>
+	<p>Undo this change opens a new pull request that reverses #{{.Issue.Index}}. A maintainer approves it like any other change, and this version stays in history.</p>
+	<div class="vx-actions">
+		<a class="ui button" href="{{AppSubUrl}}/vorldx/undo?repo={{.Repository.FullName}}&pr={{.Issue.Index}}">{{svg "octicon-history" 16}} Undo this change</a>
+	</div>
+</section>
+{{end}}
