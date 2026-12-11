@@ -1,0 +1,20 @@
+# >>> VorldX Knowledge Hub: large files in Git LFS >>>
+shared-knowledge-hub/**/*.pptx filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.ppt filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.pdf filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.docx filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.xlsx filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.mov filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.avi filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.webm filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.png filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.webp filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.svg filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.psd filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.ai filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.zip filter=lfs diff=lfs merge=lfs -text
+shared-knowledge-hub/**/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+# <<< VorldX Knowledge Hub <<<
