@@ -1,0 +1,15 @@
+{
+  "name": "@vorldx/brand-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Traces the VorldX Control Hub logo into clean SVG, exports every icon size and writes the colour tokens shared by Forgejo and the companion",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "potrace": "^2.1.8",
+    "sharp": "^0.34.1"
+  }
+}

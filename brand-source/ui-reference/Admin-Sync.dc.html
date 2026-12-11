@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin connected projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <span style="font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #ff8fa3; color: #3b0a16">Site administration</span>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">D</div>
+  </nav>
+  <div style="flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr) 400px">
+    <aside style="background: #ffffff; border-right: 1px solid #d3dbea; padding: 18px 12px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{menu}}" as="m" hint-placeholder-count="8">
+        <a href="{{m.href}}" style="{{m.style}}">{{m.label}}</a>
+      </sc-for>
+    </aside>
+
+    <main style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px">Connected projects</h1>
+      <sc-for list="{{projects}}" as="p" hint-placeholder-count="5">
+        <div style="{{p.card}}">
+          <span style="{{p.dot}}"></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <b style="font-size: 15px">{{p.name}}</b>
+            <span style="font-size: 13px; color: #4a5874">{{p.meta}}</span>
+          </div>
+          <span style="{{p.stStyle}}">{{p.status}}</span>
+        </div>
+      </sc-for>
+      <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample projects.</p>
+    </main>
+
+    <aside style="background: #ffffff; border-left: 1px solid #d3dbea; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #a3123a; font-weight: 600">Sync stopped</span>
+        <h2 style="margin: 0; font-size: 22px">billing-api</h2>
+        <span style="font-size: 14px; color: #4a5874">github.com/vorldx/billing-api · omar · finance</span>
+      </div>
+      <div style="background: #fde4e8; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; color: #7a0d26">Omar's access token expired on 9 Dec. His last 2 pushes to shared-knowledge-hub/ did not reach the hub.</div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <b style="font-size: 14px">Recent sync log</b>
+        <code style="background: #0b1424; color: #d4ddec; border-radius: 10px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap">11 Dec 10:42  push  401 token expired
+10 Dec 16:05  push  401 token expired
+08 Dec 12:30  push  ok · PR #52 opened
+05 Dec 09:14  push  ok · PR #47 merged</code>
+      </div>
+      <button style="height: 46px; border: 0; border-radius: 10px; background: #2f6bff; color: #ffffff; font: 600 15px Inter, sans-serif">Send Omar a new connect code</button>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button style="height: 44px; border: 1px solid #d3dbea; border-radius: 10px; background: #ffffff; color: #0f1a2e; font: 600 14px Inter, sans-serif">Pause sync</button>
+        <button style="height: 44px; border: 1px solid #f3b6c2; border-radius: 10px; background: #ffffff; color: #a3123a; font: 600 14px Inter, sans-serif">Disconnect</button>
+      </div>
+      <span style="font-size: 13px; color: #6b7a96; line-height: 1.5">Disconnect keeps projects/billing-api/ in the hub; it just stops new syncs.</span>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [['Overview', 'Admin-Overview.dc.html'], ['Employees', 'Admin-Users.dc.html'], ['Divisions & teams', 'Teams.dc.html'], ['Connected projects', 'Admin-Sync.dc.html'], ['Pull requests', 'PR-Inbox.dc.html'], ['Runners', 'Actions.dc.html'], ['Backups & system', 'Admin-System.dc.html'], ['Command line', 'Admin-CLI.dc.html']];
+    const cur = 'Connected projects';
+    const menu = items.map(([label, href]) => ({ label, href, style: 'min-height: 44px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; text-decoration: none; font-size: 15px; ' + (label === cur ? 'background: #e6ecf8; color: #0f1a2e; font-weight: 600' : 'color: #33415e') }));
+    const C = { ok: ['#1a7f5a', 'Healthy'], warn: ['#f2a11b', 'Slow'], bad: ['#e0435c', 'Stopped'] };
+    const projects = [
+      ['billing-api', 'GitHub · omar · last ok 3 days ago', 'bad', 1],
+      ['crm-app', 'GitHub · meera · 14 files · synced 2 min ago', 'ok'],
+      ['field-app', 'Forgejo · meera · 9 files · synced 1 hour ago', 'ok'],
+      ['vendor-payments', 'GitHub · arjun · 6 files · synced 3 hours ago', 'ok'],
+      ['brand-campaign-2027', 'Folder · priya · 1.4 GB · large upload took 9 min', 'warn']
+    ].map(([name, meta, k, sel]) => ({
+      name, meta, status: C[k][1],
+      card: 'min-height: 64px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 12px; border: ' + (sel ? '2px solid #2f6bff' : '1px solid #d3dbea'),
+      dot: 'width: 10px; height: 10px; flex: none; border-radius: 50%; background: ' + C[k][0],
+      stStyle: 'font-size: 13px; font-weight: 600; color: ' + C[k][0]
+    }));
+    return { menu, projects };
+  }
+}
+</script>
+</body>
+</html>

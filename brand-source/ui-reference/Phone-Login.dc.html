@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7dd3c8}a:hover{color:#a7f0e6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0b1424; color: #ffffff; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; padding: 72px 24px 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+      <div data-picture-slot="contain" style="width: 96px; height: 96px; background: #19294a; border-radius: 22px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Stacked logo</div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.1">VorldX Human Touch</h1>
+      <p style="margin: 0; color: #a9b8d2; font-size: 15px; line-height: 1.5">Employee sign in</p>
+    </div>
+
+    <form style="display: flex; flex-direction: column; gap: 14px; margin: 0">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="u" style="font-size: 14px; font-weight: 600; color: #d4ddec">Username or email</label>
+        <input id="u" value="priya" autocomplete="username" style="height: 50px; padding: 0 14px; border: 1px solid #2a3b5c; border-radius: 10px; background: #121e33; color: #ffffff; font: 16px Inter, sans-serif">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="p" style="font-size: 14px; font-weight: 600; color: #d4ddec">Password</label>
+        <input id="p" type="password" value="password123" autocomplete="current-password" style="height: 50px; padding: 0 14px; border: 1px solid #2a3b5c; border-radius: 10px; background: #121e33; color: #ffffff; font: 16px Inter, sans-serif">
+      </div>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: #d4ddec">
+        <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #2f6bff; margin: 0">Remember this device
+      </label>
+      <button type="button" style="height: 54px; border: 0; border-radius: 12px; background: #2f6bff; color: #ffffff; font: 600 17px Inter, sans-serif">Sign in</button>
+    </form>
+
+    <div style="display: flex; gap: 12px; align-items: flex-start; background: #121e33; border: 1px solid #1f3050; border-radius: 12px; padding: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5fd4c4" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="1"/></svg>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #b9c6dc">Add to Home Screen from your browser's share or menu button to open the portal like an app.</p>
+    </div>
+
+    <div style="flex: 1"></div>
+    <p style="margin: 0; font-size: 13px; color: #8ea0bf; text-align: center; line-height: 1.5">Authorised VorldX employees only.<br>© 2026 VorldX Industries Private Limited</p>
+  </div>
+  <div style="height: 34px; flex: none; display: flex; align-items: center; justify-content: center">
+    <div style="width: 134px; height: 5px; border-radius: 3px; background: #ffffff"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meera connects her existing project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1680px; height: 1000px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="background: #0b1424; color: #ffffff; padding: 34px 50px 30px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 980px">
+      <span style="font-size: 14px; color: #5fd4c4; font-weight: 600">Worked example 3 of 10</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 38px; font-weight: 600; line-height: 1.1">Meera connects her existing project</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #b9c6dc">A developer links the project she already works in to the hub in two steps. Nothing is cloned and nothing is asked in the terminal. Two folders appear: one for shared files, one for the daily log.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; flex: none; width: 360px">
+      <span style="font-size: 13px; color: #8ea0bf">People in this example</span>
+      <sc-for list="{{cast}}" as="c" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span style="{{c.dot}}">{{c.init}}</span>
+          <span style="font-size: 14px"><b>{{c.name}}</b> <span style="color: #b9c6dc">{{c.role}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </header>
+
+  <div style="flex: 1; padding: 28px 50px 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; align-items: start">
+    <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: #2f6bff; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px">{{s.n}}</span>
+          <b style="font-size: 15px">{{s.who}}</b>
+          <span style="margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e6ecf8; color: #33415e">{{s.dev}}</span>
+        </div>
+        <div style="height: 320px; box-sizing: border-box; background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 12px; overflow: hidden; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{s.items}}" as="i" hint-placeholder-count="4">
+            <div style="{{i.style}}"><span style="{{i.ic}}"></span><span style="{{i.ts}}">{{i.v}}</span><span style="{{i.ss}}">{{i.sub}}</span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #4a5874">What happens</span>
+          <span style="font-size: 14px; line-height: 1.5">{{s.does}}</span>
+        </div>
+        <div style="background: #e8f8f5; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #134e48">Behind the scenes</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #134e48">{{s.behind}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <footer style="margin: 0 50px 28px; padding: 14px 18px; background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 15px">
+    <span style="width: 26px; height: 26px; flex: none; border-radius: 50%; background: #e3f6ee; color: #1a7f5a; display: flex; align-items: center; justify-content: center; font-weight: 700">✓</span>
+    <span><b>Result:</b> crm-app is connected. Its shared folder appears in the hub at projects/crm-app/, and changes made there in the hub come back to it.</span>
+    <span style="margin-left: auto; font-size: 13px; color: #6b7a96; flex: none">Names, files and content are examples.</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {"cast": [{"name": "Meera", "role": "Developer · crm-app on GitHub"}, {"name": "Rahul", "role": "Knowledge maintainer"}], "steps": [{"who": "Meera", "dev": "Hub", "items": [["nav", "Connect a project"], ["input", "crm-app", "Project name"], ["input", "sales", "Division"], ["badge", "GitHub"], ["btn", "Get my command"]], "does": "In the hub, Meera clicks Connect a project, types the project's name and picks where it lives.", "behind": "The hub already knows who she is, so it prepares a personal one-time code with her login and settings."}, {"who": "Meera", "dev": "Terminal", "items": [["nav", "~/work/crm-app"], ["code", "$ curl -fsSL https://humantouchy.com/c/K7Q2-M9XP | bash"], ["p", "No questions asked. The code works once and expires in 15 minutes."]], "does": "She copies the command and pastes it into the terminal of her existing project.", "behind": "The script comes from your own hub. It only adds files; it never changes or uploads her code."}, {"who": "Script", "dev": "Terminal", "items": [["nav", "VorldX connect"], ["ok", "✓ shared-knowledge-hub/ created"], ["ok", "✓ project-development-log/ created"], ["ok", "✓ LFS rules + sync workflow added"], ["ok", "✓ secret saved to GitHub"], ["ok", "✓ crm-app registered in the hub"]], "does": "In a few seconds the project is connected, and the hub page turns green.", "behind": "It adds both folders, .gitattributes rules, a GitHub or Forgejo workflow, the secret (via the gh tool), a 19:00 daily-log job, and records crm-app in project-repo-map.json."}, {"who": "Meera", "dev": "VS Code", "items": [["nav", "crm-app"], ["dir", "src", "code · stays here"], ["dir", "shared-knowledge-hub", "shared"], ["file", "  Docs/ARCHITECTURE.md"], ["file", "  Media/…Product-Demo.mp4", "84 MB"], ["file", "  Decks/…Pricing-2027.pptx"]], "does": "She drops a demo video, a pricing deck and the architecture notes into the new folder and pushes as usual.", "behind": "Only shared-knowledge-hub/ is watched. Videos, decks and PDFs travel through Git LFS, up to 2 GB per file."}, {"who": "Rahul", "dev": "Laptop", "items": [["nav", "Pull request #63"], ["h", "docs(sync): sync knowledge from crm-app [skip-sync]"], ["file", "projects/crm-app/Media/…Product-Demo.mp4", "new"], ["file", "projects/crm-app/Decks/…Pricing-2027.pptx", "new"], ["go", "Approve and merge"]], "does": "A pull request appears on the hub with just those files. Rahul approves and merges.", "behind": "From now on every push that changes the folder repeats this. Edits made in the hub come back as a pull request (Example 6)."}]};
+    const hide = 'display: none';
+    const base = { ic: hide, ts: '', ss: hide };
+    const T = {
+      nav: { style: 'margin: -12px -12px 2px; padding: 10px 12px; background: #0b1424; color: #ffffff; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px', ss: 'margin-left: auto; font-size: 12px; color: #9fb0cc; font-weight: 400' },
+      h: { style: 'font-family: Space Grotesk, Inter, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.25' },
+      p: { style: 'font-size: 13px; line-height: 1.45; color: #4a5874; white-space: pre-line' },
+      ok: { style: 'font-size: 13px; line-height: 1.45; color: #1a7f5a; font-weight: 600' },
+      warn: { style: 'font-size: 13px; line-height: 1.45; color: #8a5a00; background: #fff3d6; padding: 6px 8px; border-radius: 6px' },
+      btn: { style: 'height: 34px; flex: none; border-radius: 8px; background: #2f6bff; color: #ffffff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center' },
+      go: { style: 'height: 34px; flex: none; border-radius: 8px; background: #1a7f5a; color: #ffffff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center' },
+      ghost: { style: 'height: 34px; flex: none; border-radius: 8px; border: 1px solid #d3dbea; color: #0f1a2e; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center' },
+      lock: { style: 'height: 34px; flex: none; border-radius: 8px; background: #eef1f6; color: #6b7a96; font-size: 13px; display: flex; align-items: center; justify-content: center' },
+      badge: { style: 'align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e6ecf8; color: #1d4fd8' },
+      dir: { style: 'display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef2f9; font-size: 13px; font-weight: 500', ic: 'width: 14px; height: 12px; flex: none; border-radius: 2px; background: #7aa2ff', ts: 'flex: 1; overflow-wrap: anywhere', ss: 'font-size: 12px; color: #6b7a96' },
+      file: { style: 'display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef2f9; font-size: 13px; font-weight: 500', ic: 'width: 11px; height: 14px; flex: none; border-radius: 2px; border: 1.5px solid #6b7a96', ts: 'flex: 1; overflow-wrap: anywhere', ss: 'font-size: 12px; color: #6b7a96' },
+      code: { style: 'background: #0b1424; color: #d4ddec; border-radius: 8px; padding: 8px 10px; font-family: JetBrains Mono, ui-monospace, monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere' },
+      input: { style: 'display: flex; flex-direction: column-reverse; gap: 4px', ts: 'height: 32px; box-sizing: border-box; border: 1px solid #d3dbea; border-radius: 7px; padding: 6px 9px; font-size: 13px; overflow: hidden; white-space: nowrap', ss: 'font-size: 12px; font-weight: 600; color: #33415e' },
+      ai: { style: 'background: #f1edff; color: #3b2a87; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.45' },
+      me: { style: 'align-self: flex-end; max-width: 90%; background: #2f6bff; color: #ffffff; border-radius: 10px 10px 2px 10px; padding: 8px 10px; font-size: 13px; line-height: 1.45' }
+    };
+    const colors = ['#2f6bff', '#14b8a6', '#c2410c', '#7c3aed'];
+    const cast = D.cast.map((c, k) => ({ ...c, init: c.name[0], dot: 'width: 28px; height: 28px; flex: none; border-radius: 50%; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; background: ' + colors[k % 4] }));
+    const steps = D.steps.map((s, k) => ({ ...s, n: k + 1, items: s.items.map(([t, v, sub]) => ({ ...base, ...T[t], v, sub: sub || '', ss: sub ? (T[t].ss || 'font-size: 12px; color: #6b7a96') : hide })) }));
+    return { cast, steps };
+  }
+}
+</script>
+</body>
+</html>

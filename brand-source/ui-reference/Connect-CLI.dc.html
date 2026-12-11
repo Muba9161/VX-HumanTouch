@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connect an existing project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #e9edf5; color: #0f1a2e; padding: 36px 40px; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 26px">
+  <div style="background: #0b1424; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 40px; flex: none; background: #15223a; display: flex; align-items: center; gap: 8px; padding: 0 16px">
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff6b6b"></span>
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #ffc857"></span>
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #34d399"></span>
+      <span style="flex: 1; text-align: center; color: #9fb0cc; font-size: 13px">meera@laptop: ~/work/crm-app</span>
+    </div>
+    <pre style="margin: 0; padding: 16px 22px; color: #d4ddec; font: 14px/1.55 'JetBrains Mono', ui-monospace, Menlo, monospace; white-space: pre-wrap"><span style="color: #5fd4c4">~/work/crm-app $</span> <b style="color: #ffffff">curl -fsSL https://humantouchy.com/c/K7Q2-M9XP | bash</b>
+
+  <b style="color: #ffffff">VorldX Human Touch · connecting crm-app</b>
+  <span style="color: #8ea0bf">Signed in as meera · division sales · GitHub (from your one-time code)</span>
+
+<span style="color: #34d399">✓</span> Created shared-knowledge-hub/  Docs/  Decks/  Media/  SOPs/  README.md
+<span style="color: #34d399">✓</span> Created project-development-log/  (daily report at 19:00)
+<span style="color: #34d399">✓</span> Added Git LFS rules for pptx, pdf, docx, xlsx, mp4, mov, png, jpg …
+<span style="color: #34d399">✓</span> Added .github/workflows/push-knowledge-to-hub.yml
+<span style="color: #34d399">✓</span> Saved secret KNOWLEDGE_HUB_TOKEN to github.com/vorldx/crm-app
+<span style="color: #34d399">✓</span> Added hub rules to CLAUDE.md and AGENTS.md
+<span style="color: #34d399">✓</span> Registered crm-app in the hub  → projects/crm-app/  (PR #60)
+
+  Done. Share files in <b style="color: #ffffff">shared-knowledge-hub/</b>; your daily log writes itself.
+
+<span style="color: #5fd4c4">~/work/crm-app $</span> <b style="color: #ffffff">vorldx status</b>
+  Connected to humantouchy.com as meera · project crm-app
+  Last sync 2 minutes ago · 14 files · 212 MB (LFS)
+  Daily log: on · next report today 19:00
+<span style="color: #5fd4c4">~/work/crm-app $</span> <span style="background: #d4ddec; color: #0b1424"> </span></pre>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; line-height: 1.1">Paste once. Nothing to answer.</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #33415e">The personal command from the hub already knows who you are and which project this is, so the terminal asks nothing.</p>
+    <div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <b style="font-size: 15px">Everyday commands</b>
+      <div style="display: flex; flex-direction: column; gap: 2px"><code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1d4fd8">git push</code><span style="font-size: 14px; color: #4a5874">Syncs automatically if the project is on GitHub or Forgejo</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1d4fd8">vorldx sync</code><span style="font-size: 14px; color: #4a5874">Sends the folder now, even from a project that isn't in Git</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1d4fd8">vorldx status</code><span style="font-size: 14px; color: #4a5874">Shows the connection and the last sync</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1d4fd8">vorldx log</code><span style="font-size: 14px; color: #4a5874">Writes today's progress report now</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1d4fd8">vorldx disconnect</code><span style="font-size: 14px; color: #4a5874">Stops syncing; keeps the folder</span></div>
+    </div>
+    <div style="background: #fff8e6; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; color: #6b4a00">Only <b>shared-knowledge-hub/</b> and <b>project-development-log/</b> are ever sent. Source code and everything else stay in the project.</div>
+    <p style="margin: 0; font-size: 13px; color: #4a5874">Sample session. Names, sizes and PR numbers are examples.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

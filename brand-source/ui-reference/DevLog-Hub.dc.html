@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily logs in the hub</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600">Daily logs</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">D</div>
+  </nav>
+
+  <div style="flex: 1; padding: 22px 40px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: flex-end; gap: 14px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; line-height: 1.1">Friday 11 December · 5 projects reported</h1>
+        <span style="font-size: 14px; color: #4a5874">From projects/&lt;name&gt;/project-development-log/ · each report arrives at 19:00 and is saved like any other file</span>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <a href="#" style="height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 999px; background: #0b1424; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600">Today</a>
+        <a href="#" style="height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 999px; background: #ffffff; border: 1px solid #d3dbea; color: #33415e; text-decoration: none; font-size: 14px; font-weight: 600">This week</a>
+        <a href="#" style="height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 999px; background: #ffffff; border: 1px solid #d3dbea; color: #33415e; text-decoration: none; font-size: 14px; font-weight: 600">Pick a date</a>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+        <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <b style="font-size: 16px; flex: 1">{{c.name}}</b>
+            <span style="{{c.badge}}">{{c.state}}</span>
+          </div>
+          <span style="font-size: 13px; color: #6b7a96">{{c.meta}}</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #33415e">{{c.done}}</span>
+          <span style="{{c.blockStyle}}">{{c.block}}</span>
+          <a href="#" style="font-size: 14px; font-weight: 600">Open full report</a>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample reports. Daily logs skip review so they arrive on time; the rest of the hub still needs approval.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = { 'On track': '#e3f6ee;color:#1a7f5a', 'Blocked': '#fde4e8;color:#a3123a', 'No report': '#eef1f6;color:#5b6a86', 'Quiet day': '#e6ecf8;color:#1d4fd8' };
+    const cards = [
+      ['crm-app', 'On track', '6 commits · 2 PRs · meera, omar, priya', 'Loyalty points shipped; checkout rounding fixed; demo video added.', 'Waiting on finance for the points-to-₹ rate.'],
+      ['field-app', 'On track', '4 commits · meera', 'Urgent-first sorting done; manager alert in testing.', ''],
+      ['vendor-payments', 'Quiet day', '1 commit · arjun', 'SOP for monthly approvals merged into the hub.', ''],
+      ['brand-campaign-2027', 'Blocked', 'priya · folder, not in Git', '14 new social assets uploaded.', 'Agency hasn’t sent the final logo files.'],
+      ['billing-api', 'No report', 'sync stopped since 9 Dec', 'No report received. Token expired.', 'Admin sent a new connect code.'],
+      ['All projects this week', 'On track', 'Mon–Fri · 41 commits · 11 PRs merged', 'Weekly summary is ready to share with leadership.', '']
+    ].map(([name, state, meta, done, block]) => ({
+      name, state, meta, done, block,
+      badge: 'flex: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: ' + st[state],
+      blockStyle: block ? 'font-size: 14px; line-height: 1.5; color: #8a5a00; background: #fff3d6; padding: 6px 10px; border-radius: 8px' : 'display: none'
+    }));
+    return { cards };
+  }
+}
+</script>
+</body>
+</html>
