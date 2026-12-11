@@ -1,0 +1,244 @@
+#!/usr/bin/env bash
+#
+# vorldx-hub-sync: send hub changes back to the projects they belong to.
+#
+#   vorldx-hub-sync --before <sha> --after <sha>
+#   vorldx-hub-sync --project <slug> --after <sha>     (resync: send one folder again)
+#
+# Run by the hub's sync-knowledge-to-code-repos workflow, from a checkout of
+# vorldx-knowledge-hub (full history, Git LFS files present), with:
+#   HUB_URL            this portal, e.g. https://vorldxhumantouch.com
+#   SYNC_BOT_TOKEN     the sync bot's token (projects on this portal)
+#   GITHUB_SYNC_TOKEN  optional: a GitHub token (projects on GitHub)
+#
+# For every projects/<slug>/ changed between the two commits by a commit
+# without [skip-sync], the folder (daily logs aside) is mirrored into that
+# project's shared-knowledge-hub/ on a sync/knowledge-hub-<time> branch and a
+# pull request is opened there (or the open one updated). Identical content
+# makes no pull request, so a change never bounces back and forth. Nothing
+# outside shared-knowledge-hub/ in the project is ever touched.
+set -euo pipefail
+
+MAP_FILE="_system/project-repo-map.json"
+COMMIT_MSG="docs(sync): update shared-knowledge-hub from VorldX Knowledge Hub [skip-sync]"
+BOT_NAME="VorldX Sync Bot"
+ZERO="0000000000000000000000000000000000000000"
+
+log() { printf '%s\n' "$*"; }
+fail() {
+  printf 'vorldx-hub-sync: %s\n' "$*" >&2
+  exit 1
+}
+
+BEFORE="" AFTER="" ONLY=""
+while (($#)); do
+  case "$1" in
+    --before) BEFORE="${2:-}"; shift 2 ;;
+    --project) ONLY="${2:-}"; shift 2 ;;
+    --after) AFTER="${2:-}"; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[[ "$AFTER" =~ ^[0-9a-f]{40}$ ]] || fail "--after must be a commit id"
+[[ -z "$BEFORE" || "$BEFORE" =~ ^[0-9a-f]{40}$ ]] || fail "--before must be a commit id"
+[[ -z "$ONLY" || "$ONLY" =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "--project must be a project slug"
+[[ -n "${HUB_URL:-}" && -n "${SYNC_BOT_TOKEN:-}" ]] || fail "HUB_URL and SYNC_BOT_TOKEN are required"
+command -v jq >/dev/null && command -v git-lfs >/dev/null || fail "jq and git-lfs are required"
+[[ -f "$MAP_FILE" ]] || fail "run from a checkout of the Knowledge Hub ($MAP_FILE not found)"
+HUB_URL="${HUB_URL%/}"
+HUB_HOST="${HUB_URL#*://}"
+BOT_EMAIL="vorldx-sync-bot@noreply.$HUB_HOST"
+HUB_SHA="$(git rev-parse --short "$AFTER")"
+
+# Commits in this push. A new branch has no "before"; then only the last commit.
+if [[ -z "$BEFORE" || "$BEFORE" == "$ZERO" ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+  RANGE="$AFTER^!"
+else
+  RANGE="$BEFORE..$AFTER"
+fi
+
+# Projects changed by at least one commit that is not itself a sync.
+changed_projects() {
+  local sha subject
+  git log --format='%H%x09%s' "$RANGE" -- projects/ | while IFS=$'\t' read -r sha subject; do
+    [[ "$subject" == *"[skip-sync]"* ]] && continue
+    git diff-tree --no-commit-id --name-only -r "$sha" -- projects/ \
+      | awk -F/ 'NF >= 3 && $3 != "project-development-log" {print $2}'
+  done | sort -u
+}
+
+# Record the outcome in the companion's sync log (shown on the admin console).
+report() { # slug status detail [pr_url]
+  curl -sS -o /dev/null --max-time 20 -X POST "$HUB_URL/vorldx/api/sync/events" \
+    --config <(printf 'header = "Authorization: token %s"\n' "$SYNC_BOT_TOKEN") \
+    -H 'Content-Type: application/json' \
+    --data-binary "$(jq -n --arg p "$1" --arg s "$2" --arg d "$3" --arg u "${4:-}" --arg c "$HUB_SHA" \
+      '{project:$p, direction:"hub-to-project", status:$s, detail:$d, pr_url:$u, hub_commit:$c, via:"ci"}')" || true
+}
+
+# git with TOKEN as the password for this one command.
+git_auth() { # user token git-args...
+  local user="$1" token="$2"
+  shift 2
+  VX_GIT_USER="$user" VX_GIT_TOKEN="$token" GIT_TERMINAL_PROMPT=0 git -c credential.helper= \
+    -c 'credential.helper=!f() { test "$1" = get && echo "username=$VX_GIT_USER" && echo "password=$VX_GIT_TOKEN"; }; f' "$@"
+}
+
+# api <forgejo|github> METHOD URL [JSON] -> body; non-zero on HTTP >= 400.
+api() {
+  local kind="$1" method="$2" url="$3" data="${4:-}" header out code
+  local -a args=(-sS -X "$method" -w $'\n%{http_code}' -H 'Accept: application/json' -H 'Content-Type: application/json')
+  if [[ "$kind" == github ]]; then
+    header="Authorization: Bearer $GITHUB_SYNC_TOKEN"
+  else
+    header="Authorization: token $SYNC_BOT_TOKEN"
+  fi
+  [[ -z "$data" ]] || args+=(--data-binary "$data")
+  out="$(curl "${args[@]}" --config <(printf 'header = "%s"\n' "$header") "$url")" || return 1
+  code="${out##*$'\n'}"
+  printf '%s' "${out%$'\n'*}"
+  ((code < 400))
+}
+
+# Runs in a subshell (see the loop below), so its temporary folder and any
+# failure stay with one project.
+sync_project() { # slug
+  local slug="$1" entry host url base owner_repo api_base clone_url user token repo branch existing body pr files
+  entry="$(jq -c --arg s "$slug" '.[$s] // empty' "$MAP_FILE")"
+  if [[ -z "$entry" ]]; then
+    log "  $slug: not in $MAP_FILE yet; skipped"
+    report "$slug" skipped "not in project-repo-map.json"
+    return 0
+  fi
+  host="$(jq -r '.host' <<<"$entry")"
+  url="$(jq -r '.url // ""' <<<"$entry")"
+  base="$(jq -r '.branch // "main"' <<<"$entry")"
+  # An admin can pause a project's sync on the console (Connected projects).
+  if curl -sS --max-time 20 -H 'Accept: text/plain' "$HUB_URL/vorldx/api/projects/$slug" \
+    --config <(printf 'header = "Authorization: token %s"\n' "$SYNC_BOT_TOKEN") 2>/dev/null | grep -qx 'status=paused'; then
+    log "  $slug: sync paused by an admin; skipped"
+    report "$slug" skipped "paused by an admin"
+    return 0
+  fi
+  case "$host" in
+    forgejo)
+      owner_repo="${url#"$HUB_URL"/}"
+      api_base="$HUB_URL/api/v1/repos/$owner_repo"
+      clone_url="$HUB_URL/$owner_repo.git"
+      user="vorldx-sync-bot" token="$SYNC_BOT_TOKEN"
+      ;;
+    github)
+      if [[ -z "${GITHUB_SYNC_TOKEN:-}" ]]; then
+        log "  $slug: GitHub project, but GITHUB_SYNC_TOKEN is not set on the hub; skipped"
+        report "$slug" skipped "GITHUB_SYNC_TOKEN not set"
+        return 0
+      fi
+      owner_repo="${url#https://github.com/}"
+      owner_repo="${owner_repo%.git}"
+      api_base="https://api.github.com/repos/$owner_repo"
+      clone_url="https://github.com/$owner_repo.git"
+      user="x-access-token" token="$GITHUB_SYNC_TOKEN"
+      ;;
+    *)
+      log "  $slug: a folder project; it receives hub changes with its next vorldx sync"
+      report "$slug" skipped "folder project"
+      return 0
+      ;;
+  esac
+  if [[ ! "$owner_repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ || ! "$base" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+    report "$slug" failed "bad repository or branch in project-repo-map.json"
+    return 1
+  fi
+
+  TMP="$(mktemp -d)"
+  trap 'rm -rf "$TMP"' EXIT
+  repo="$TMP/repo"
+  # Only shared-knowledge-hub/ of the project is downloaded, never its code.
+  if ! GIT_LFS_SKIP_SMUDGE=1 git_auth "$user" "$token" clone --quiet --depth 1 --filter=blob:none --no-checkout \
+    --branch "$base" "$clone_url" "$repo" 2>"$TMP/err"; then
+    log "  $slug: cannot clone $owner_repo: $(tail -n1 "$TMP/err")"
+    report "$slug" failed "cannot clone: $(tail -n1 "$TMP/err")"
+    return 1
+  fi
+  git -C "$repo" lfs install --local --skip-smudge >/dev/null
+  GIT_LFS_SKIP_SMUDGE=1 git_auth "$user" "$token" -C "$repo" sparse-checkout init --cone
+  GIT_LFS_SKIP_SMUDGE=1 git_auth "$user" "$token" -C "$repo" sparse-checkout set shared-knowledge-hub
+
+  # Reuse the open hub-sync pull request's branch if there is one.
+  existing="$(api "$host" GET "$api_base/pulls?state=open&per_page=50&limit=50" \
+    | jq -r '[.[] | select(.head.ref | startswith("sync/knowledge-hub-"))][0] // empty | "\(.number)\t\(.head.ref)"' 2>/dev/null || true)"
+  if [[ -n "$existing" ]]; then
+    branch="${existing#*$'\t'}"
+  else
+    branch="sync/knowledge-hub-$(TZ=IST-5:30 date +%Y%m%d-%H%M)"
+  fi
+  GIT_LFS_SKIP_SMUDGE=1 git_auth "$user" "$token" -C "$repo" checkout --quiet -B "$branch" "origin/$base"
+
+  # Mirror: the project's folder becomes exactly the hub's (daily logs stay out).
+  mkdir -p "$repo/shared-knowledge-hub"
+  find "$repo/shared-knowledge-hub" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+  tar -C "$HUB_DIR/projects/$slug" --exclude=./project-development-log -cf - . | tar -C "$repo/shared-knowledge-hub" -xf -
+  git -C "$repo" add -A -- shared-knowledge-hub
+  if git -C "$repo" diff --cached --quiet; then
+    log "  $slug: already up to date"
+    report "$slug" unchanged "project already has this content"
+    return 0
+  fi
+  files="$(git -C "$repo" diff --cached --name-status | sed 's/^/    /')"
+  git -C "$repo" -c "user.name=$BOT_NAME" -c "user.email=$BOT_EMAIL" commit --quiet -m "$COMMIT_MSG"
+  if ! git_auth "$user" "$token" -C "$repo" push --quiet --force origin "HEAD:refs/heads/$branch" 2>"$TMP/err"; then
+    log "  $slug: push refused: $(tail -n1 "$TMP/err")"
+    report "$slug" failed "push refused: $(tail -n1 "$TMP/err")"
+    return 1
+  fi
+
+  body="Changes made in the VorldX Knowledge Hub (\`projects/$slug/\`, hub commit $HUB_SHA).
+
+Only \`shared-knowledge-hub/\` changes here. No source code ever travels to the Knowledge Hub.
+
+**For the AI assistant:** read the updated \`shared-knowledge-hub/\` folder first, then propose the matching code changes in a separate pull request. Do not edit code on this branch.
+
+Files:
+\`\`\`
+$files
+\`\`\`"
+  if [[ -n "$existing" ]]; then
+    pr="$(api "$host" PATCH "$api_base/pulls/${existing%%$'\t'*}" "$(jq -n --arg b "$body" '{body:$b}')" | jq -r '.html_url')" || true
+    log "  $slug: updated ${pr:-pull request #${existing%%$'\t'*}}"
+  elif pr="$(api "$host" POST "$api_base/pulls" "$(jq -n --arg h "$branch" --arg b "$base" --arg t "$COMMIT_MSG" --arg d "$body" \
+    '{head:$h, base:$b, title:$t, body:$d}')" | jq -r '.html_url')"; then
+    log "  $slug: opened $pr"
+  else
+    report "$slug" failed "branch $branch pushed, but the pull request could not be opened"
+    return 1
+  fi
+  report "$slug" ok "pull request on $owner_repo" "$pr"
+}
+
+HUB_DIR="$PWD"
+if [[ -n "$ONLY" ]]; then
+  [[ -d "projects/$ONLY" ]] || fail "the hub has no projects/$ONLY/"
+  PROJECTS=("$ONLY")
+else
+  mapfile -t PROJECTS < <(changed_projects)
+fi
+if ((${#PROJECTS[@]} == 0)); then
+  log "No project folders changed outside [skip-sync] commits; nothing to send."
+  exit 0
+fi
+log "Sending hub changes to: ${PROJECTS[*]}"
+failed=0
+for slug in "${PROJECTS[@]}"; do
+  [[ "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || continue
+  # Not "( ... ) || ...": that would switch off set -e inside the subshell, and
+  # a failed step must stop that project before anything is pushed.
+  set +e
+  (
+    set -e
+    sync_project "$slug"
+  )
+  rc=$?
+  set -e
+  ((rc == 0)) || failed=$((failed + 1))
+done
+((failed == 0)) || fail "$failed project(s) could not be updated; see above and the admin console's sync log"
