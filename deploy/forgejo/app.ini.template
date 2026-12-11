@@ -1,0 +1,135 @@
+; VorldX Human Touch: Forgejo configuration.
+; Rendered to /etc/forgejo/app.ini by deploy/install-forgejo.sh from
+; deploy/forgejo/app.ini.template and the secrets in /opt/vorldx-human-touch/.env.
+; Edit the template, not the rendered file: it is rewritten on every deploy.
+
+APP_NAME = VorldX Human Touch
+APP_SLOGAN = The internal knowledge and project portal of VorldX Industries
+RUN_USER = git
+RUN_MODE = prod
+WORK_PATH = /var/lib/forgejo
+
+[server]
+PROTOCOL = http
+HTTP_ADDR = 127.0.0.1
+HTTP_PORT = 3000
+DOMAIN = @@DOMAIN@@
+ROOT_URL = https://@@DOMAIN@@/
+SSH_DOMAIN = @@DOMAIN@@
+DISABLE_SSH = false
+START_SSH_SERVER = true
+BUILTIN_SSH_SERVER_USER = git
+SSH_PORT = 2222
+SSH_LISTEN_HOST = 0.0.0.0
+SSH_LISTEN_PORT = 2222
+LFS_START_SERVER = true
+LFS_HTTP_AUTH_EXPIRY = 60m
+LFS_JWT_SECRET = @@LFS_JWT_SECRET@@
+APP_DATA_PATH = /var/lib/forgejo/data
+LANDING_PAGE = home
+; nginx compresses; no external calls (avatars, update checks).
+ENABLE_GZIP = false
+OFFLINE_MODE = true
+
+[database]
+DB_TYPE = @@DB_TYPE@@
+HOST = 127.0.0.1:5432
+NAME = forgejo
+USER = forgejo
+PASSWD = `@@DB_PASSWORD@@`
+SSL_MODE = disable
+; used only when DB_TYPE = sqlite3 (servers with less than 2 GB of RAM)
+PATH = /var/lib/forgejo/data/forgejo.db
+LOG_SQL = false
+
+[security]
+INSTALL_LOCK = true
+SECRET_KEY = @@SECRET_KEY@@
+INTERNAL_TOKEN = @@INTERNAL_TOKEN@@
+MIN_PASSWORD_LENGTH = 12
+PASSWORD_COMPLEXITY = lower,upper,digit
+LOGIN_REMEMBER_DAYS = 30
+
+[oauth2]
+; Forgejo is the OAuth2 provider the companion service signs users in with.
+ENABLED = true
+JWT_SECRET = @@JWT_SECRET@@
+
+[service]
+DISABLE_REGISTRATION = true
+SHOW_REGISTRATION_BUTTON = false
+REQUIRE_SIGNIN_VIEW = true
+DEFAULT_KEEP_EMAIL_PRIVATE = true
+DEFAULT_ALLOW_CREATE_ORGANIZATION = false
+DEFAULT_USER_VISIBILITY = limited
+DEFAULT_ORG_VISIBILITY = private
+ENABLE_NOTIFY_MAIL = @@MAIL_ENABLED@@
+REGISTER_EMAIL_CONFIRM = false
+NO_REPLY_ADDRESS = noreply.@@DOMAIN@@
+
+[repository]
+DEFAULT_BRANCH = main
+DEFAULT_PRIVATE = private
+DEFAULT_PUSH_CREATE_PRIVATE = true
+ENABLE_PUSH_CREATE_USER = false
+ENABLE_PUSH_CREATE_ORG = false
+
+[repository.pull-request]
+DEFAULT_MERGE_STYLE = squash
+
+[repository.upload]
+; Browser and phone uploads: decks and videos (MB). nginx allows 2 GB.
+FILE_MAX_SIZE = 2048
+MAX_FILES = 20
+
+[lfs]
+PATH = /var/lib/forgejo/data/lfs
+
+[indexer]
+REPO_INDEXER_ENABLED = true
+REPO_INDEXER_PATH = /var/lib/forgejo/data/indexers/repos.bleve
+
+[ui]
+DEFAULT_THEME = forgejo-auto
+THEMES = forgejo-auto,forgejo-light,forgejo-dark
+SHOW_USER_EMAIL = false
+
+[ui.meta]
+AUTHOR = VorldX Industries Private Limited
+DESCRIPTION = The internal knowledge and project portal of VorldX Industries
+
+[other]
+SHOW_FOOTER_VERSION = false
+SHOW_FOOTER_TEMPLATE_LOAD_TIME = false
+SHOW_FOOTER_POWERED_BY = false
+ENABLE_SITEMAP = false
+ENABLE_FEED = false
+
+[session]
+PROVIDER = db
+COOKIE_SECURE = true
+SAME_SITE = lax
+
+[time]
+DEFAULT_UI_LOCATION = Asia/Kolkata
+
+[actions]
+ENABLED = true
+
+[webhook]
+; The companion receives pull request events over loopback to keep the
+; Needs review / Approved / Conflict / Merged labels current.
+ALLOWED_HOST_LIST = external,loopback
+
+[cron.update_checker]
+ENABLED = false
+
+[api]
+ENABLE_SWAGGER = false
+
+[log]
+MODE = console
+LEVEL = Info
+ROOT_PATH = /var/lib/forgejo/log
+
+@@MAILER_SECTION@@

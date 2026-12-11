@@ -1,0 +1,10 @@
+[Unit]
+Description=VorldX Human Touch nightly backup
+After=postgresql.service forgejo.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/vorldx-hub backup
+Nice=10
+IOSchedulingClass=idle
+SyslogIdentifier=vorldx-backup

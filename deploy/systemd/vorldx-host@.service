@@ -1,0 +1,17 @@
+[Unit]
+Description=VorldX host helper (one request)
+Documentation=file:///opt/vorldx-human-touch/scripts/host-helper.sh
+
+[Service]
+Type=simple
+# Root, because the allowed commands manage Forgejo users, tokens and backups.
+# scripts/host-helper.sh accepts one line, checks it against a fixed list of
+# commands and argument patterns, and refuses everything else.
+User=root
+ExecStart=/opt/vorldx-human-touch/scripts/host-helper.sh
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+SyslogIdentifier=vorldx-host
+TimeoutStartSec=0
+RuntimeMaxSec=1800

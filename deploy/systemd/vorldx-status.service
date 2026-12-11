@@ -1,0 +1,7 @@
+[Unit]
+Description=VorldX Human Touch health snapshot for the admin console
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/vorldx-hub status --write
+SyslogIdentifier=vorldx-status
