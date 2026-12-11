@@ -1,0 +1,8 @@
+[Unit]
+Description=VorldX daily development digest
+After=vorldx-companion.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/vorldx-hub daily-digest --save
+SyslogIdentifier=vorldx-digest

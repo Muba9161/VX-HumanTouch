@@ -1,0 +1,46 @@
+[Unit]
+Description=VorldX companion service (connect, sync, logs, versions, admin console)
+Documentation=file:///opt/vorldx-human-touch/docs/DEPLOYMENT.md
+After=network-online.target postgresql.service forgejo.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=vorldx
+Group=vorldx
+WorkingDirectory=/opt/vorldx-human-touch/companion
+# systemd reads this root-only file (written by deploy/companion-env.sh, only
+# the keys the companion needs) before dropping privileges.
+EnvironmentFile=/etc/vorldx/companion.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/vorldx-human-touch/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vorldx-companion
+
+# --- Hardening -------------------------------------------------------------
+# Read-only code; it writes only its working clones and logs in /var/lib/vorldx
+# and Next.js's cache. Privileged work (minting tokens, backups, user admin)
+# goes through the vorldx-host socket, which accepts a fixed list of commands.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/vorldx /opt/vorldx-human-touch/companion/.next/cache
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryMax=1G
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

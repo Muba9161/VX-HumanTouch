@@ -1,0 +1,33 @@
+[Unit]
+Description=Forgejo Runner (VorldX Human Touch Actions)
+Documentation=https://forgejo.org/docs/latest/admin/actions/
+After=network-online.target docker.service forgejo.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=forgejo-runner
+Group=forgejo-runner
+WorkingDirectory=/var/lib/forgejo-runner
+ExecStart=/usr/local/bin/forgejo-runner daemon --config /var/lib/forgejo-runner/config.yml
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=120
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=forgejo-runner
+
+# Jobs run in Docker containers, not in this process. The runner itself only
+# needs its own directory and the Docker socket (via the docker group).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/forgejo-runner
+ProtectKernelTunables=true
+ProtectKernelModules=true
+
+[Install]
+WantedBy=multi-user.target
