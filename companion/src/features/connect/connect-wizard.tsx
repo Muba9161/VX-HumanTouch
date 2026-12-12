@@ -146,7 +146,10 @@ export function ConnectWizard({
               id={ids.project}
               className="vx-input font-mono"
               value={project}
-              onChange={(e) => setProject(toSlug(e.target.value))}
+              onChange={(e) => {
+                setProject(toSlug(e.target.value));
+                setFieldErrors(({ project: _cleared, ...rest }) => rest);
+              }}
               placeholder="crm-app"
               autoComplete="off"
               aria-invalid={Boolean(fieldErrors.project)}
