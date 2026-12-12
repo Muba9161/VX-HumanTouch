@@ -83,6 +83,7 @@
 #navbar > .navbar-left > .item:hover,
 #navbar > .navbar-left > .item.active,
 #navbar > .navbar-right > .item:hover,
+#navbar > .navbar-right > .item.active,
 #navbar > .navbar-right > details > summary:hover {
   background: var(--vx-nav-hover-bg);
   color: var(--vx-nav-text);
