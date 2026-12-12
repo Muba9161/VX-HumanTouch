@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vorldx-hub admin commands</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7dd3c8}a:hover{color:#a7f0e6}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #e9edf5; padding: 40px; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+  <div style="flex: 1; background: #0b1424; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 40px; flex: none; background: #15223a; display: flex; align-items: center; gap: 8px; padding: 0 16px">
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff6b6b"></span>
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #ffc857"></span>
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: #34d399"></span>
+      <span style="flex: 1; text-align: center; color: #9fb0cc; font-size: 13px">root@humantouchy: ~ — ssh</span>
+    </div>
+    <pre style="margin: 0; padding: 16px 24px; color: #d4ddec; font: 14px/1.5 'JetBrains Mono', ui-monospace, Menlo, monospace; white-space: pre-wrap"><span style="color: #5fd4c4">$</span> <b style="color: #ffffff">vorldx-hub add-division legal "Legal &amp; Compliance"</b>
+<span style="color: #34d399">✓</span> Team div-legal created with write access to vorldx-knowledge-hub
+<span style="color: #34d399">✓</span> divisions/legal/ scaffolded from _system/DIVISION-TEMPLATE/
+<span style="color: #34d399">✓</span> CODEOWNERS: /divisions/legal/ @VorldX/div-legal @VorldX/Knowledge-Maintainers
+<span style="color: #34d399">✓</span> Pushed to main  feat: scaffold division workspace for legal
+
+<span style="color: #5fd4c4">$</span> <b style="color: #ffffff">vorldx-hub add-user priya priya@vorldx.com marketing</b>
+<span style="color: #34d399">✓</span> Account created · added to General-Contributors, div-marketing
+<span style="color: #8ea0bf">┌──────────────── share with employee ────────────────┐</span>
+<span style="color: #8ea0bf">│</span>  Portal     https://humantouchy.com
+<span style="color: #8ea0bf">│</span>  Username   priya
+<span style="color: #8ea0bf">│</span>  Password   <span style="color: #ffc857">Tmp-7fQ2-xK9m-Lp4w</span>   (must change on first login)
+<span style="color: #8ea0bf">└─────────────────────────────────────────────────────┘</span>
+
+<span style="color: #5fd4c4">$</span> <b style="color: #ffffff">vorldx-hub bulk-users /root/new-staff.csv</b>
+<span style="color: #34d399">✓</span> 12 of 12 accounts created · credentials saved to /root/new-staff-credentials.txt
+
+<span style="color: #5fd4c4">$</span> <b style="color: #ffffff">vorldx-hub link-project crm-app https://github.com/vorldx/crm-app github</b>
+<span style="color: #34d399">✓</span> project-repo-map.json updated · projects/crm-app/ created · pushed to main
+<span style="color: #ffc857">→</span> In the GitHub repo, add secret KNOWLEDGE_HUB_TOKEN, then copy .github/workflows/push-knowledge-to-hub.yml
+
+<span style="color: #5fd4c4">$</span> <b style="color: #ffffff">vorldx-hub backup</b>
+<span style="color: #34d399">✓</span> vorldx-backup-2026-12-11_2213.tar.gz (2.4 GB) · keeping 7 · next run 03:00 IST
+<span style="color: #5fd4c4">$</span> <span style="background: #d4ddec; color: #0b1424"> </span></pre>
+  </div>
+  <p style="margin: 0; font-size: 13px; color: #4a5874">Sample output: names, password, sizes and counts are illustrative.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

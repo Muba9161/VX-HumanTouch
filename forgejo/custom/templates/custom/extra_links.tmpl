@@ -1,0 +1,12 @@
+{{/*
+  VorldX navigation, after Forgejo's own links. The Admin console link is shown
+  to site admins here; vorldx-enhance.js adds it for other Executive-Admins.
+  The console itself enforces Executive-Admins membership on the server.
+*/}}
+{{if .IsSigned}}
+	<a class="item vx-nav-projects" href="{{AppSubUrl}}/vorldx/projects">Projects</a>
+	<a class="item vx-nav-logs" href="{{AppSubUrl}}/vorldx/logs">Daily logs</a>
+	{{if .IsAdmin}}
+		<a class="item vx-nav-admin" href="{{AppSubUrl}}/admin/vorldx">Admin console</a>
+	{{end}}
+{{end}}

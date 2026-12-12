@@ -1,0 +1,40 @@
+[Unit]
+Description=Forgejo (VorldX Human Touch)
+Documentation=https://forgejo.org/docs/latest/
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=git
+Group=git
+WorkingDirectory=/var/lib/forgejo
+ExecStart=/usr/local/bin/forgejo web --config /etc/forgejo/app.ini --work-path /var/lib/forgejo
+Environment=USER=git HOME=/home/git FORGEJO_WORK_DIR=/var/lib/forgejo
+Restart=always
+RestartSec=3
+TimeoutStopSec=60
+LimitNOFILE=524288
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=forgejo
+
+# --- Hardening -------------------------------------------------------------
+# Forgejo writes only its data directory and the git user's home. The rendered
+# app.ini holds every secret it needs, so /etc/forgejo stays read-only.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/forgejo /home/git
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

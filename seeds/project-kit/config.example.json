@@ -1,0 +1,10 @@
+{
+  "hub_url": "https://vorldxhumantouch.com",
+  "hub_repo": "VorldX/vorldx-knowledge-hub",
+  "project": "my-project",
+  "division": "operations",
+  "host": "forgejo",
+  "repo_url": "https://vorldxhumantouch.com/VorldX/my-project",
+  "daily_log_time": "19:00",
+  "timezone": "Asia/Kolkata"
+}

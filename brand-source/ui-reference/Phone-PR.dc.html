@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Upload and pull request on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <nav style="flex: none; background: #0b1424; padding: 52px 12px 8px 4px; display: flex; align-items: center; gap: 4px">
+    <a href="Phone-Folder.dc.html" aria-label="Back to marketing folder" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #ffffff">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <span style="font-family: 'Space Grotesk', Inter, sans-serif; color: #ffffff; font-weight: 600; font-size: 17px">Upload to marketing</span>
+  </nav>
+
+  <form style="flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; margin: 0">
+    <div style="font-size: 14px; color: #4a5874">divisions / marketing / Decks-and-Media</div>
+
+    <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+      <div style="width: 44px; height: 44px; flex: none; border-radius: 10px; background: #fde9dc; color: #b4431a; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px">PPTX</div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-weight: 600; font-size: 14px; overflow-wrap: anywhere">2026-12-11_14-30_Q4-Sales-Review.pptx</span>
+        <div style="height: 6px; border-radius: 3px; background: #e3f6ee"><div style="width: 100%; height: 6px; border-radius: 3px; background: #14b8a6"></div></div>
+        <span style="font-size: 13px; color: #4a5874">18.4 MB · uploaded · stored with Git LFS</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="msg" style="font-size: 14px; font-weight: 600">What did you add?</label>
+      <input id="msg" value="Add Q4 sales review deck" style="height: 48px; padding: 0 14px; border: 1px solid #d3dbea; border-radius: 10px; font: 16px Inter, sans-serif; color: #0f1a2e; background: #ffffff">
+    </div>
+
+    <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+      <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">How should it be saved?</legend>
+      <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid #e2e7f0; border-radius: 12px; background: #eef1f6; color: #8190aa">
+        <input type="radio" name="how" disabled style="width: 20px; height: 20px; margin: 2px 0 0">
+        <span style="font-size: 15px; line-height: 1.4">Save directly to main<br><span style="font-size: 13px">Locked: main is protected</span></span>
+      </label>
+      <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid #2f6bff; border-radius: 12px; background: #ffffff">
+        <input type="radio" name="how" checked style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2f6bff">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.4">Create a new branch and start a pull request</span>
+          <input aria-label="Branch name" value="marketing/priya-2026-12-11-q4-deck" style="height: 44px; padding: 0 12px; border: 1px solid #d3dbea; border-radius: 8px; font: 14px ui-monospace, Menlo, monospace; color: #0f1a2e; background: #f5f7fb">
+        </span>
+      </label>
+    </fieldset>
+
+    <div style="flex: 1"></div>
+    <button type="button" style="height: 54px; border: 0; border-radius: 12px; background: #2f6bff; color: #ffffff; font: 600 17px Inter, sans-serif">Propose file change</button>
+    <p style="margin: 0; font-size: 13px; color: #4a5874; text-align: center">A Knowledge-Maintainer will review it before it goes live. Sample file and names.</p>
+  </form>
+  <div style="height: 34px; flex: none; display: flex; align-items: center; justify-content: center">
+    <div style="width: 134px; height: 5px; border-radius: 3px; background: #0f1a2e"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

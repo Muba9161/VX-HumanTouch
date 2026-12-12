@@ -1,0 +1,20 @@
+{{/*
+  VorldX Human Touch login portal (canvas: "Login portal"). Forgejo shows this
+  page to signed-out visitors only; signed-in staff land on their dashboard.
+  Registration is disabled, so the only way in is an account from the admin.
+*/}}
+{{template "base/head" .}}
+<div role="main" aria-labelledby="vx-portal-title" class="page-content home vx-portal">
+	<section class="vx-portal-card">
+		<img class="vx-portal-logo" src="{{AssetUrlPrefix}}/img/logo-vertical.svg" width="220" height="252" alt="VorldX Control Hub">
+		<h1 id="vx-portal-title" class="vx-portal-title">VorldX Human Touch</h1>
+		<p class="vx-portal-lede">The internal knowledge and project portal of VorldX Industries</p>
+		<a class="ui primary button vx-portal-signin" href="{{AppSubUrl}}/user/login">Employee Sign In</a>
+		<p class="vx-portal-notice">
+			{{svg "octicon-shield-lock" 16}}
+			<span>Authorised VorldX employees only. Accounts are issued by the administrator. Activity on this portal is logged.</span>
+		</p>
+		<p class="vx-portal-help">Forgot your password? Ask your Knowledge Hub maintainer.</p>
+	</section>
+</div>
+{{template "base/footer" .}}

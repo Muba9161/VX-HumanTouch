@@ -1,0 +1,9 @@
+[Unit]
+Description=VorldX daily digest at 19:05 IST on working days (weekly on Fridays)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 19:05:00 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

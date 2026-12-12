@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search the knowledge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Explore</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #c2410c; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">A</div>
+  </nav>
+
+  <div style="flex: 1; padding: 28px 40px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; gap: 10px">
+      <label style="flex: 1; height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #ffffff; border: 2px solid #2f6bff; border-radius: 12px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a5874" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" value="travel policy" aria-label="Search" style="flex: 1; border: 0; outline: none; font: 17px Inter, sans-serif; color: #0f1a2e">
+      </label>
+      <button style="height: 50px; padding: 0 22px; border: 0; border-radius: 12px; background: #2f6bff; color: #ffffff; font: 600 16px Inter, sans-serif">Search</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start">
+      <aside style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 8px; display: flex; flex-direction: column">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+          <a href="#" style="{{f.style}}"><span>{{f.label}}</span><span>{{f.count}}</span></a>
+        </sc-for>
+      </aside>
+
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 14px; color: #4a5874">6 results in vorldx-knowledge-hub for <b style="color: #0f1a2e">travel policy</b></span>
+        <sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+          <a href="#" style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #0f1a2e">
+            <span style="font-size: 13px; color: #4a5874">{{r.path}}</span>
+            <b style="font-size: 16px; color: #1d4fd8">{{r.name}}</b>
+            <span style="font-size: 14px; line-height: 1.5; color: #33415e">{{r.snippet}}</span>
+          </a>
+        </sc-for>
+        <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample results. Text documents are searched by content; LFS files such as PDFs and decks are found by their file name, which is why the naming rule matters.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const filters = [['All', 6, 1], ['corporate', 3], ['divisions/operations', 1], ['divisions/marketing', 1], ['projects', 1]].map(([label, count, on]) => ({
+      label, count, style: 'height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; font-size: 14px; ' + (on ? 'background: #e6ecf8; color: #0f1a2e; font-weight: 600' : 'color: #33415e')
+    }));
+    const results = [
+      ['corporate/policies/', '2026-11-20_10-00_Travel-Policy-2027.md', '…domestic travel above ₹25,000 needs approval from your division head before booking…'],
+      ['corporate/policies/', '2026-11-20_10-00_Travel-Policy-2027.pdf', 'Signed PDF of the travel policy · found by file name'],
+      ['divisions/operations/SOPs/', '2026-08-14_15-30_Travel-Claims-SOP.md', '…submit claims within 15 days of return, attach receipts, follow the travel policy limits…'],
+      ['divisions/marketing/Docs/', '2026-10-05_12-00_Event-Travel-Checklist.md', '…check the travel policy for per-diem rates before confirming event travel…']
+    ].map(([path, name, snippet]) => ({ path, name, snippet }));
+    return { filters, results };
+  }
+}
+</script>
+</body>
+</html>

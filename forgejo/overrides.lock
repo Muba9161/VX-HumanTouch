@@ -1,0 +1,9 @@
+# Forgejo templates that VorldX replaces, with the SHA-256 of the upstream
+# original they were written against. deploy/check-template-overrides.sh
+# downloads each original for FORGEJO_VERSION (deploy/versions.env) and
+# reports any that changed upstream, so an upgrade never silently drops a fix.
+#
+# forgejo-version  upstream-path                     sha256
+15.0.13  templates/home.tmpl               810cd90701bf38f7c59781e01c7c3c6ce29f44662bb3147076489a55d535f2a1
+15.0.13  templates/repo/pulls/trust.tmpl   bd83257ec985306e46260979770e8f36244307f40179778dd509e7989d6f6a64
+15.0.13  templates/user/auth/signin.tmpl   b19374666dc4bff231aa49d60d2459cfebf565028edf67b439b3d093fc3a7547

@@ -1,0 +1,194 @@
+/*
+ * VorldX Human Touch: phone and tablet layer for Forgejo (Android and iOS).
+ *
+ *  - notch-safe padding (the viewport uses viewport-fit=cover);
+ *  - at <= 768 px and <= 480 px: no sideways page scroll, wide content scrolls
+ *    inside its own box, and every tap target is at least 44 x 44 px;
+ *  - under 400 px the header logo becomes the mark alone.
+ */
+
+/* ---------- safe areas: notches, rounded corners, home indicator ---------- */
+
+/* Side insets (landscape notch) move the whole page; they are 0 elsewhere. */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Home-screen mode draws under the status bar: keep the bar's items below it. */
+#navbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.page-footer {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- tablets and phones ---------- */
+
+@media (max-width: 768px) {
+  /* Nothing may push the page sideways; wide content scrolls in its own box. */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
+  #repo-files-table,
+  #commits-table,
+  .markup table,
+  .diff-file-box .file-body,
+  .file-view.code-view,
+  .file-view .file-code,
+  .repository .ui.table:not(.unstackable),
+  .admin .ui.table,
+  .vx-scroll {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .markup pre,
+  .markup .code-block,
+  pre.code-block {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Long branch, file and repository names wrap instead of widening the page. */
+  .repo-header .repo-title,
+  .breadcrumb,
+  .repo-path,
+  .commit-summary,
+  .issue-title,
+  .vx-panel {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* ---------- 44 x 44 px tap targets ---------- */
+
+  .ui.button,
+  .ui.buttons .button,
+  .ui.dropdown.button,
+  .ui.menu .item,
+  .ui.secondary.menu .item,
+  .ui.tabular.menu .item,
+  .ui.pagination.menu .item,
+  .ui.dropdown .menu > .item,
+  details.dropdown > summary,
+  details.dropdown .content a,
+  details.dropdown .content button,
+  #navbar .item,
+  .branch-dropdown-button,
+  .branch-selector-dropdown .ui.button,
+  .file-header-right .ui.button,
+  .file-actions .ui.button,
+  .merge-section .ui.button,
+  .review-box .ui.button,
+  #review-box .ui.button,
+  .vx-actions .ui.button,
+  .vx-actions a {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .ui.button.icon,
+  .ui.icon.buttons .button,
+  .file-header-right .ui.button.icon,
+  #navbar-expand-toggle {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .ui.form input:not([type='checkbox']):not([type='radio']),
+  .ui.form select,
+  .ui.form textarea,
+  .ui.input > input {
+    min-height: 44px;
+    font-size: 16px; /* stops iOS Safari zooming into focused fields */
+  }
+
+  .ui.checkbox label,
+  .ui.radio.checkbox label {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* File list rows: the whole row height is tappable. */
+  #repo-files-table .repo-file-cell,
+  #repo-files-table td {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  /* The PR merge box and the review box stack their buttons full width. */
+  .merge-section .ui.buttons,
+  .merge-section form .ui.button,
+  .vx-actions .ui.button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .vx-actions {
+    flex-direction: column;
+  }
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 480px) {
+  .page-content > .ui.container,
+  .page-content > .ui.fluid.container {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .vx-portal {
+    padding: 20px 12px;
+    align-items: flex-start;
+  }
+
+  .vx-portal-card {
+    padding: 28px 18px 22px;
+    border-radius: 12px;
+  }
+
+  .vx-portal-logo {
+    width: 150px;
+  }
+
+  .vx-portal-title {
+    font-size: 1.5rem;
+  }
+
+  .vx-panel {
+    padding: 12px;
+  }
+}
+
+/* ---------- very small screens: mark-only header logo ---------- */
+
+@media (max-width: 399.98px) {
+  /*
+   * Chrome (Android) and Safari (iOS) swap in the mark. Elsewhere, the crop
+   * below shows the same mark, which sits at the left of the lockup.
+   */
+  #navbar-logo img {
+    content: url('../img/icon-mark-on-dark.svg');
+    width: 18px;
+    height: 30px;
+    max-width: none;
+    object-fit: cover;
+    object-position: left center;
+  }
+}

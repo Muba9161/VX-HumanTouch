@@ -1,0 +1,113 @@
+/*
+ * Shared component styles for the companion pages, matching Forgejo's look
+ * (the canvas screens): white cards on a soft surface, 44px touch targets.
+ */
+@layer components {
+  .vx-card {
+    background: var(--vx-surface-raised);
+    border: 1px solid var(--vx-border);
+    border-radius: 12px;
+  }
+
+  .vx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid var(--vx-border);
+    background: var(--vx-surface-raised);
+    color: var(--vx-text);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  .vx-btn:hover {
+    background: var(--vx-hover);
+  }
+  .vx-btn:disabled,
+  .vx-btn[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .vx-btn-primary {
+    background: var(--vx-primary);
+    border-color: var(--vx-primary);
+    color: var(--vx-primary-contrast);
+  }
+  .vx-btn-primary:hover {
+    background: var(--vx-primary-hover);
+  }
+  .vx-btn-danger {
+    color: var(--vx-danger);
+    border-color: var(--vx-danger);
+  }
+  .vx-btn-danger:hover {
+    background: var(--vx-danger-soft);
+  }
+  .vx-btn-sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  /* On phones and touch screens every control is a 44 px target. */
+  @media (max-width: 640px), (pointer: coarse) {
+    .vx-btn-sm {
+      min-height: 44px;
+    }
+  }
+
+  .vx-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--vx-border);
+    border-radius: 8px;
+    background: var(--vx-surface-raised);
+    color: var(--vx-text);
+    font-size: 15px;
+  }
+  .vx-input:focus {
+    outline: 2px solid var(--vx-focus);
+    outline-offset: 0;
+  }
+  .vx-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .vx-hint {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--vx-text-muted);
+  }
+
+  .vx-code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    background: var(--vx-nav-bg);
+    color: var(--vx-nav-text);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .vx-dot {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 999px;
+  }
+
+  .vx-link {
+    color: var(--vx-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

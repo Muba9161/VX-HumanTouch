@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project starter template</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Explore</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #14b8a6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">A</div>
+  </nav>
+
+  <div style="flex: 1; padding: 26px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 26px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 500"><span style="color: #4a5874">VorldX /</span> <b>project-starter-template</b></h1>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e3f6ee; color: #1a7f5a">Template</span>
+      </div>
+      <p style="margin: 0; font-size: 15px; color: #4a5874; line-height: 1.5">Start every new software or client project from here. It already has the AI rules, the docs folder and the workflows that send docs to the Knowledge Hub.</p>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; overflow: hidden">
+        <sc-for list="{{files}}" as="f" hint-placeholder-count="7">
+          <div style="min-height: 52px; padding: 8px 16px; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 14px; align-items: center; border-bottom: 1px solid #eef2f9; font-size: 14px">
+            <span style="font-weight: 500; font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere">{{f.name}}</span>
+            <span style="color: #4a5874">{{f.what}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <form style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; margin: 0">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600">New repository from template</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="own" style="font-size: 14px; font-weight: 600">Owner</label>
+        <select id="own" style="height: 44px; padding: 0 12px; border: 1px solid #d3dbea; border-radius: 10px; font: 15px Inter, sans-serif; background: #ffffff; color: #0f1a2e"><option>VorldX</option></select>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="rn" style="font-size: 14px; font-weight: 600">Repository name</label>
+        <input id="rn" value="field-app" style="height: 44px; padding: 0 12px; border: 1px solid #d3dbea; border-radius: 10px; font: 15px Inter, sans-serif; color: #0f1a2e">
+      </div>
+      <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px">
+        <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px">Copy from template</legend>
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 0; accent-color: #2f6bff">Git content (files and workflows)</label>
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 0; accent-color: #2f6bff">Labels</label>
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px"><input type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: #2f6bff">Webhooks</label>
+      </fieldset>
+      <button type="button" style="height: 48px; border: 0; border-radius: 10px; background: #2f6bff; color: #ffffff; font: 600 16px Inter, sans-serif">Create repository</button>
+      <p style="margin: 0; font-size: 13px; color: #4a5874; line-height: 1.5">Then run <code>vorldx-hub link-project field-app …</code> so its docs sync with the hub. Sample project name.</p>
+    </form>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const files = [
+      ['.forgejo/workflows/push-knowledge-to-hub.yml', 'Sends docs to the hub (Forgejo repos)'],
+      ['.github/workflows/push-knowledge-to-hub.yml', 'Same, for repos hosted on GitHub'],
+      ['shared-knowledge-hub/README.md', 'Anything put in this folder is shared with the hub'],
+      ['shared-knowledge-hub/Docs, Media, SOPs', 'Ready-made folders for documents, decks and videos'],
+      ['CLAUDE.md', 'Rules for Claude Code in this repo'],
+      ['AGENTS.md', 'Same rules for Codex'],
+      ['.gitattributes', 'Big files stored with Git LFS']
+    ].map(([name, what]) => ({ name, what }));
+    return { files };
+  }
+}
+</script>
+</body>
+</html>

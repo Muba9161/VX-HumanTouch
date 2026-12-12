@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vorldx-hub command reference</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1160px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="background: #0b1424; color: #ffffff; padding: 30px 40px 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; line-height: 1.1">Every admin command</h1>
+      <p style="margin: 0; font-size: 16px; color: #b9c6dc">Run on the server as <code style="font-family: 'JetBrains Mono', monospace; color: #5fd4c4">vorldx-hub &lt;command&gt;</code>. Each one also has a button in Site administration.</p>
+    </div>
+    <div style="display: flex; gap: 14px; font-size: 13px; flex: none">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="padding: 2px 8px; border-radius: 999px; background: #e3f6ee; color: #1a7f5a; font-weight: 600">in plan</span>in your prompt</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="padding: 2px 8px; border-radius: 999px; background: #e6ecf8; color: #1d4fd8; font-weight: 600">added</span>suggested here</span>
+    </div>
+  </header>
+
+  <div style="flex: 1; padding: 24px 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start">
+    <sc-for list="{{cols}}" as="col" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <sc-for list="{{col.groups}}" as="g" hint-placeholder-count="3">
+          <section style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; overflow: hidden">
+            <h2 style="margin: 0; padding: 10px 16px; background: #eef2f9; font-size: 15px; font-weight: 600">{{g.name}}</h2>
+            <sc-for list="{{g.cmds}}" as="c" hint-placeholder-count="4">
+              <div style="padding: 9px 16px; border-top: 1px solid #eef2f9; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center">
+                <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #0f1a2e; overflow-wrap: anywhere">{{c.cmd}}</code>
+                <span style="{{c.tag}}">{{c.tagText}}</span>
+                <span style="grid-column: 1 / -1; font-size: 13px; color: #4a5874; line-height: 1.45">{{c.desc}}</span>
+              </div>
+            </sc-for>
+          </section>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = 1, A = 0;
+    const G = [
+      ['People', [
+        ['add-user <username> <email> [division]', 'Create an account with a temporary password; they set their own on first sign-in', P],
+        ['bulk-users <file.csv>', 'Create many accounts from username,email,division rows', P],
+        ['list-users [--division sales]', 'Who has an account, their division and last sign-in', A],
+        ['reset-password <username>', 'Give someone a new temporary password', A],
+        ['move-user <username> <division>', 'Change division; their past work stays where it is', A],
+        ['make-maintainer <username>', 'Add to Knowledge-Maintainers so they can approve and merge', A],
+        ['disable-user <username>', 'Block sign-in for a leaver; everything they made is kept', A]]],
+      ['Divisions', [
+        ['add-division <slug> "<Name>"', 'Team, folder from the template, review rule, pushed to main', P],
+        ['list-divisions', 'Every division with member and file counts', A],
+        ['rename-division <slug> "<New name>"', 'Changes the display name; the folder keeps its slug', A],
+        ['archive-division <slug>', 'Makes the folder read-only; nothing is deleted', A]]],
+      ['Projects and sync', [
+        ['link-project <slug> <repo-url> <github|forgejo>', 'Map a code repository to projects/<slug>/', P],
+        ['connect-code <username> <project>', 'Make a one-time connect command for someone', A],
+        ['list-projects', 'Connected projects and whether each is syncing', A],
+        ['resync <project>', 'Run the sync again now, for example after a token fix', A],
+        ['unlink-project <project>', 'Stop syncing; the folder stays in the hub', A],
+        ['daily-digest [--week]', 'Today\u2019s (or this week\u2019s) progress across all projects', A]]],
+      ['Versions', [
+        ['history <path>', 'Every version of a file: who, when and the message', A],
+        ['restore-file <path> <version>', 'Opens a pull request that brings the old version back', A],
+        ['revert-pr <number>', 'Opens a pull request that undoes a merged one', A]]],
+      ['Backups and system', [
+        ['backup', 'Database and all files to a .tar.gz; keeps the last 7', P],
+        ['list-backups', 'The saved backups with size and date', A],
+        ['restore-backup <date>', 'Roll the whole portal back to that night; asks you to confirm', A],
+        ['status', 'Website, SSL, database, runner, disk and last backup in one view', A],
+        ['logs <forgejo|runner|sync>', 'Recent log lines when something looks wrong', A],
+        ['help [command]', 'Usage and an example for any command', A]]]
+    ];
+    const tag = p => p ? 'font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e3f6ee; color: #1a7f5a' : 'font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e6ecf8; color: #1d4fd8';
+    const groups = G.map(([name, cs]) => ({ name, cmds: cs.map(([cmd, desc, p]) => ({ cmd, desc, tag: tag(p), tagText: p ? 'in plan' : 'added' })) }));
+    const cols = [{ groups: [groups[0], groups[2]] }, { groups: [groups[1], groups[3], groups[4]] }];
+    return { cols };
+  }
+}
+</script>
+</body>
+</html>

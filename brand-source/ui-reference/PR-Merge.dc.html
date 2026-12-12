@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merging a pull request</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="PR-Inbox.dc.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600">Pull requests</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #14b8a6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">R</div>
+  </nav>
+
+  <div style="flex: 1; padding: 22px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: start">
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; line-height: 1.15">Vendor payment approval SOP <span style="color: #6b7a96; font-weight: 500">#61</span></h1>
+      <span style="align-self: flex-start; background: #e3f6ee; color: #1a7f5a; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 14px">Approved by rahul</span>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <b style="font-size: 15px">Checks before merging</b>
+        <sc-for list="{{checks}}" as="c" hint-placeholder-count="4">
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span style="width: 22px; height: 22px; flex: none; border-radius: 50%; background: #e3f6ee; color: #1a7f5a; display: flex; align-items: center; justify-content: center; font-weight: 700">✓</span>{{c}}</span>
+        </sc-for>
+      </div>
+      <div style="background: #ffffff; border: 2px solid #2f6bff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <b style="font-size: 15px">How to merge</b>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45"><input type="radio" name="m" checked style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #2f6bff"><span><b>Squash into one change</b> (recommended)<br><span style="color: #4a5874">History shows one tidy entry: "Vendor payment approval SOP (#61)"</span></span></label>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45"><input type="radio" name="m" style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #2f6bff"><span><b>Keep every commit</b><br><span style="color: #4a5874">Useful when each step matters</span></span></label>
+        <label style="display: flex; gap: 10px; align-items: center; min-height: 36px; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 0; accent-color: #2f6bff">Delete the branch after merging</label>
+        <button style="height: 48px; border: 0; border-radius: 10px; background: #1a7f5a; color: #ffffff; font: 600 16px Inter, sans-serif">Merge pull request</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px">What happens after the click</h2>
+      <sc-for list="{{after}}" as="a" hint-placeholder-count="5">
+        <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #0b1424; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">{{a.n}}</span>
+          <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">{{a.t}}</b><span style="font-size: 14px; color: #4a5874; line-height: 1.45">{{a.d}}</span></div>
+        </div>
+      </sc-for>
+      <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample pull request.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const checks = ['1 approval from Knowledge-Maintainers', 'No conflicts with main', 'File names follow the VorldX pattern', 'Large files stored with Git LFS'];
+    const after = [
+      ['Live on main', 'Everyone with access sees the SOP in divisions/operations/SOPs/ straight away.'],
+      ['A new version is recorded', 'The file’s history gains an entry, so this exact version can be brought back later.'],
+      ['Branch cleaned up', 'arjun’s working branch is deleted; the history keeps everything.'],
+      ['Sent back to the project', 'If the file came from a connected project, the hub’s copy and the project’s copy now match.'],
+      ['In tonight’s backup', 'The 03:00 backup includes it.']
+    ].map(([t, d], i) => ({ n: i + 1, t, d }));
+    return { checks, after };
+  }
+}
+</script>
+</body>
+</html>

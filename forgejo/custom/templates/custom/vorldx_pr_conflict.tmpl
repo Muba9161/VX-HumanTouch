@@ -1,0 +1,41 @@
+{{/*
+  Shown in the merge box of an open PR that conflicts with its target branch
+  (canvas: "Teamwork · a merge conflict"). Forgejo already blocks the merge and
+  lists the files; this panel explains the three ways to fix it.
+*/}}
+{{$base := .Issue.PullRequest.BaseBranch}}
+{{$repo := .Repository.FullName}}
+<section class="vx-panel vx-panel--warning vx-conflict" aria-labelledby="vx-conflict-title">
+	<h3 id="vx-conflict-title">{{svg "octicon-alert" 16}} This branch has a conflict with {{$base}}</h3>
+	<p>Someone else changed the same lines and their change was merged first, so the merge is blocked until one version is chosen. Nothing is lost: both versions stay in history.</p>
+	{{if .ConflictedFiles}}
+		<ul class="vx-conflict-files">
+			{{range .ConflictedFiles}}
+				<li>
+					<code>{{.}}</code>
+					<a href="{{AppSubUrl}}/vorldx/versions/compare?repo={{$repo}}&path={{.}}&from={{$base}}&to={{$.Issue.PullRequest.HeadBranch}}">See both versions</a>
+				</li>
+			{{end}}
+		</ul>
+	{{end}}
+	<ol class="vx-conflict-fixes">
+		<li>
+			<strong>Easiest: ask the AI.</strong>
+			In VS Code, tell Claude Code (or Codex):
+			<code class="vx-conflict-prompt">fix the conflict in PR #{{.Issue.Index}}. Keep … (say which wording was agreed)</code>
+			It updates the branch and this pull request turns green.
+		</li>
+		<li>
+			<strong>Or: redo it on top of {{$base}}.</strong>
+			Close this pull request, open the file as it is now on {{$base}}, make your edit again and propose it. Best for a one-line change.
+		</li>
+		<li>
+			<strong>Decks, PDFs, videos.</strong>
+			These can't be blended. Because names carry the date and time, a new version is usually a new file, so they rarely conflict. If they do, the maintainer keeps one.
+		</li>
+	</ol>
+	<div class="vx-actions">
+		<button type="button" class="ui button" data-clipboard-text="fix the conflict in PR #{{.Issue.Index}}. Keep ">{{svg "octicon-copy" 16}} Copy the AI request</button>
+		<a class="ui basic button" href="{{AppSubUrl}}/{{$repo}}/src/branch/{{PathEscapeSegments $base}}">Open {{$base}}</a>
+	</div>
+</section>

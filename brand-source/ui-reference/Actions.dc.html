@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sync automation and runner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Explore</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">D</div>
+  </nav>
+
+  <div style="flex: 1; padding: 24px 40px; display: flex; flex-direction: column; gap: 16px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 500"><span style="color: #4a5874">VorldX /</span> <b>vorldx-knowledge-hub</b> <span style="color: #4a5874">· Actions</span></h1>
+
+    <div style="display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start">
+      <aside style="display: flex; flex-direction: column; gap: 14px">
+        <div style="background: #0b1424; color: #ffffff; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 13px; color: #9fb0cc">Runner</span>
+          <b style="font-size: 16px">vorldx-human-touch-runner</b>
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #34d399"></span>Online · idle · instance-wide</div>
+          <span style="font-size: 13px; color: #9fb0cc">Labels: docker, ubuntu-latest</span>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 8px; display: flex; flex-direction: column">
+          <a href="#" style="padding: 12px; border-radius: 8px; background: #e6ecf8; color: #0f1a2e; text-decoration: none; font-weight: 600; font-size: 14px">All workflows</a>
+          <a href="#" style="padding: 12px; border-radius: 8px; color: #33415e; text-decoration: none; font-size: 14px; overflow-wrap: anywhere">sync-knowledge-to-code-repos.yml</a>
+        </div>
+        <div style="background: #fff8e6; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; color: #6b4a00">Runs only when <b>projects/**</b> changes on main and the commit message has no <code>[skip-sync]</code>.</div>
+      </aside>
+
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; overflow: hidden">
+        <div style="height: 48px; padding: 0 18px; display: flex; align-items: center; background: #eef2f9; border-bottom: 1px solid #d3dbea; font-size: 14px; font-weight: 600">6 workflow runs</div>
+        <sc-for list="{{runs}}" as="r" hint-placeholder-count="6">
+          <div style="padding: 14px 18px; display: grid; grid-template-columns: 26px minmax(0, 1fr) 130px; gap: 14px; align-items: center; border-bottom: 1px solid #eef2f9">
+            <span style="{{r.dot}}">{{r.mark}}</span>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <b style="font-size: 15px; font-weight: 600">{{r.title}}</b>
+              <span style="font-size: 13px; color: #4a5874">{{r.detail}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; text-align: right; font-size: 13px; color: #4a5874">
+              <span>{{r.when}}</span><span>{{r.dur}}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample runs. Outbound syncs from code repos run in those repos and arrive here as pull requests.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = {
+      ok: ['✓', '#e3f6ee', '#1a7f5a'], run: ['•', '#e6ecf8', '#1d4fd8'], skip: ['–', '#eef1f6', '#5b6a86'], fail: ['×', '#fde4e8', '#a3123a']
+    };
+    const runs = [
+      ['run', 'Sync projects/crm-app → github.com/vorldx/crm-app', 'sync-knowledge-to-code-repos · opening PR sync/knowledge-hub-20261211-1642', 'now', 'running'],
+      ['ok', 'Sync projects/field-app → humantouchy.com/VorldX/field-app', 'PR #12 opened on field-app', '1 hour ago', '38 s'],
+      ['skip', 'docs(sync): sync knowledge from crm-app [skip-sync]', 'Skipped: came from a code repo, so not sent back', '4 hours ago', '—'],
+      ['ok', 'Sync projects/crm-app → github.com/vorldx/crm-app', 'PR #41 opened on crm-app', 'yesterday', '44 s'],
+      ['fail', 'Sync projects/billing-api', 'Not in project-repo-map.json. Run vorldx-hub link-project first', '2 days ago', '6 s'],
+      ['ok', 'Sync projects/field-app → humantouchy.com/VorldX/field-app', 'PR #11 opened on field-app', '3 days ago', '35 s']
+    ].map(([k, title, detail, when, dur]) => ({ title, detail, when, dur, mark: st[k][0], dot: `width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; background: ${st[k][1]}; color: ${st[k][2]}` }));
+    return { runs };
+  }
+}
+</script>
+</body>
+</html>

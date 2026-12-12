@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily digest on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <nav style="flex: none; background: #0b1424; padding: 52px 16px 12px; display: flex; flex-direction: column; gap: 4px; color: #ffffff">
+    <span style="font-size: 13px; color: #9fb0cc">Daily digest · 19:05</span>
+    <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 22px">Friday, 11 December</span>
+  </nav>
+
+  <div style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><b style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px">3</b><span style="font-size: 13px; color: #1a7f5a; font-weight: 600">on track</span></div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><b style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px">1</b><span style="font-size: 13px; color: #a3123a; font-weight: 600">blocked</span></div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><b style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px">1</b><span style="font-size: 13px; color: #5b6a86; font-weight: 600">no report</span></div>
+    </div>
+
+    <sc-for list="{{items}}" as="i" hint-placeholder-count="4">
+      <a href="#" style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: #0f1a2e">
+        <span style="display: flex; align-items: center; gap: 8px"><span style="{{i.dot}}"></span><b style="font-size: 15px">{{i.name}}</b></span>
+        <span style="font-size: 14px; line-height: 1.45; color: #33415e">{{i.text}}</span>
+      </a>
+    </sc-for>
+    <div style="flex: 1"></div>
+    <a href="DevLog-Hub.dc.html" style="height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #2f6bff; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 16px">Open all reports</a>
+    <p style="margin: 0; font-size: 13px; color: #6b7a96; text-align: center">For leadership and maintainers. Sample day.</p>
+  </div>
+  <div style="height: 34px; flex: none; display: flex; align-items: center; justify-content: center">
+    <div style="width: 134px; height: 5px; border-radius: 3px; background: #0f1a2e"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = { g: '#1a7f5a', r: '#e0435c', n: '#9aa7bf' };
+    const items = [
+      ['crm-app', 'Loyalty points shipped. Blocked on finance for the ₹ rate.', 'g'],
+      ['brand-campaign-2027', 'Waiting on the agency’s final logo files.', 'r'],
+      ['field-app', 'Urgent-first sorting done.', 'g'],
+      ['billing-api', 'No report: sync stopped, new code sent.', 'n']
+    ].map(([name, text, k]) => ({ name, text, dot: 'width: 10px; height: 10px; flex: none; border-radius: 50%; background: ' + C[k] }));
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

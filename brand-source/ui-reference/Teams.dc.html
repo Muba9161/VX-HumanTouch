@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organisation teams</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Site administration</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">D</div>
+  </nav>
+
+  <div style="flex: 1; padding: 26px 40px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <div data-picture-slot="contain" style="width: 64px; height: 64px; background: #0b1424; border-radius: 14px; color: #9fb0cc; font-size: 11px; display: flex; align-items: center; justify-content: center">Icon</div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; line-height: 1.1">VorldX <span style="font-size: 13px; font-family: Inter, sans-serif; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #e6ecf8; color: #33415e; vertical-align: middle">Private</span></h1>
+        <span style="font-size: 15px; color: #4a5874">VorldX Industries Private Limited · 3 repositories · 58 members</span>
+      </div>
+      <div style="flex: 1"></div>
+      <button style="height: 42px; padding: 0 16px; border: 0; background: #2f6bff; color: #ffffff; border-radius: 10px; font: 600 15px Inter, sans-serif">New team</button>
+    </div>
+
+    <div style="display: flex; gap: 4px; border-bottom: 1px solid #d3dbea">
+      <a href="#" style="height: 44px; padding: 0 14px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 500; color: #4a5874">Repositories</a>
+      <a href="#" style="height: 44px; padding: 0 14px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 500; color: #4a5874">Members</a>
+      <a href="#" style="height: 44px; padding: 0 14px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 500; color: #0f1a2e; border-bottom: 2px solid #2f6bff; margin-bottom: -1px">Teams</a>
+      <a href="#" style="height: 44px; padding: 0 14px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 500; color: #4a5874">Settings · Actions secrets</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{teams}}" as="t" hint-placeholder-count="6">
+        <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <b style="font-size: 16px">{{t.name}}</b>
+            <span style="{{t.badge}}">{{t.perm}}</span>
+          </div>
+          <span style="font-size: 14px; color: #4a5874; line-height: 1.5">{{t.desc}}</span>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #4a5874; border-top: 1px solid #eef2f9; padding-top: 10px">
+            <span>{{t.members}}</span><span>{{t.repos}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #6b7a96">Division teams and member counts are examples. Each div- team is created by vorldx-hub add-division.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tone = { own: '#fde4e8;color:#a3123a', w: '#e6ecf8;color:#1d4fd8', m: '#e3f6ee;color:#1a7f5a' };
+    const teams = [
+      ['Executive-Admins', 'Owner', 'own', 'Full control of the organisation. Only team that can open the Executive Vault and push straight to main.', '3 members', 'All repositories'],
+      ['Knowledge-Maintainers', 'Write + approve', 'm', 'Review and merge pull requests into the Knowledge Hub.', '2 members', 'Knowledge Hub'],
+      ['General-Contributors', 'Write on branches', 'w', 'Everyone. Can upload and propose changes, which need approval.', '58 members', 'Knowledge Hub, template'],
+      ['div-marketing', 'Write', 'w', 'Marketing division. Reviews for divisions/marketing/.', '9 members', 'Knowledge Hub'],
+      ['div-legal', 'Write', 'w', 'Legal & Compliance division. Reviews for divisions/legal/.', '4 members', 'Knowledge Hub'],
+      ['div-operations', 'Write', 'w', 'Operations division. Reviews for divisions/operations/.', '7 members', 'Knowledge Hub']
+    ].map(([name, perm, k, desc, members, repos]) => ({ name, perm, desc, members, repos, badge: 'font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: ' + tone[k] }));
+    return { teams };
+  }
+}
+</script>
+</body>
+</html>

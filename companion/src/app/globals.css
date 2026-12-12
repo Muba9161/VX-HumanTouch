@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@import '../styles/tokens.generated.css';
+@import '../styles/components.css';
+
+/* Tailwind names for the brand tokens (generated from the logo by tools/brand). */
+@theme inline {
+  --color-body: var(--vx-body);
+  --color-surface: var(--vx-surface);
+  --color-raised: var(--vx-surface-raised);
+  --color-strong: var(--vx-surface-strong);
+  --color-hover: var(--vx-hover);
+  --color-line: var(--vx-border);
+  --color-text: var(--vx-text);
+  --color-muted: var(--vx-text-muted);
+  --color-primary: var(--vx-primary);
+  --color-primary-hover: var(--vx-primary-hover);
+  --color-on-primary: var(--vx-primary-contrast);
+  --color-primary-soft: var(--vx-primary-light-6);
+  --color-accent: var(--vx-accent-strong);
+  --color-accent-soft: var(--vx-accent-soft);
+  --color-secondary: var(--vx-secondary);
+  --color-secondary-soft: var(--vx-secondary-soft);
+  --color-neutral: var(--vx-neutral);
+  --color-neutral-strong: var(--vx-neutral-strong);
+  --color-nav: var(--vx-nav-bg);
+  --color-nav-text: var(--vx-nav-text);
+  --color-nav-hover: var(--vx-nav-hover-bg);
+  --color-ok: var(--vx-success);
+  --color-ok-soft: var(--vx-success-soft);
+  --color-warn: var(--vx-warning);
+  --color-warn-soft: var(--vx-warning-soft);
+  --color-bad: var(--vx-danger);
+  --color-bad-soft: var(--vx-danger-soft);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--vx-body);
+  color: var(--vx-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vx-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

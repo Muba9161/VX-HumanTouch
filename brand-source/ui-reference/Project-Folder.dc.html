@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shared folder inside the project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7aa2ff}a:hover{color:#a9c1ff}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #1b1f27; color: #d4d9e3; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="height: 36px; flex: none; background: #14171d; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #9aa3b2">crm-app — Visual Studio Code</div>
+  <div style="flex: 1; display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0">
+    <aside style="background: #20242d; border-right: 1px solid #2c313c; padding: 12px 0; display: flex; flex-direction: column">
+      <span style="padding: 0 16px 10px; font-size: 12px; font-weight: 600; color: #9aa3b2">EXPLORER · CRM-APP</span>
+      <sc-for list="{{tree}}" as="t" hint-placeholder-count="18">
+        <div style="{{t.row}}"><span style="{{t.ic}}"></span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis">{{t.name}}</span><span style="{{t.tag}}">{{t.note}}</span></div>
+      </sc-for>
+    </aside>
+
+    <main style="display: flex; flex-direction: column; min-height: 0">
+      <div style="height: 40px; flex: none; background: #20242d; display: flex; align-items: flex-end">
+        <span style="height: 40px; padding: 0 16px; display: flex; align-items: center; background: #1b1f27; border-top: 2px solid #14b8a6; font-size: 13px">README.md · shared-knowledge-hub</span>
+      </div>
+      <div style="flex: 1; padding: 26px 34px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.6">
+        <h1 style="margin: 0; font-size: 26px; color: #ffffff">Shared Knowledge Hub folder</h1>
+        <p style="margin: 0; color: #c3cad6; max-width: 640px">Anything you put in this folder is sent to the <b style="color: #ffffff">VorldX Knowledge Hub</b> at <span style="color: #5fd4c4">projects/crm-app/</span> as a pull request. Nothing outside this folder ever leaves the project.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px">
+          <div style="background: #232833; border-radius: 10px; padding: 14px"><b style="color: #ffffff">Docs/</b><br><span style="color: #9aa3b2">Architecture, how-tos, decisions</span></div>
+          <div style="background: #232833; border-radius: 10px; padding: 14px"><b style="color: #ffffff">Decks/</b><br><span style="color: #9aa3b2">Presentations and PDFs</span></div>
+          <div style="background: #232833; border-radius: 10px; padding: 14px"><b style="color: #ffffff">Media/</b><br><span style="color: #9aa3b2">Videos, screenshots, design files</span></div>
+          <div style="background: #232833; border-radius: 10px; padding: 14px"><b style="color: #ffffff">SOPs/</b><br><span style="color: #9aa3b2">Step-by-step procedures</span></div>
+        </div>
+        <div style="max-width: 760px; background: #2a2414; border-radius: 10px; padding: 14px; color: #f1d68a">Name files <code style="font-family: 'JetBrains Mono', monospace; font-size: 14px">YYYY-MM-DD_HH-MM_Title.ext</code>. Large files go through Git LFS automatically. Changes made in the hub come back here as a pull request.</div>
+        <p style="margin: 0; font-size: 13px; color: #8790a0">Sample project and files.</p>
+      </div>
+    </main>
+  </div>
+  <div style="height: 28px; flex: none; background: #0e7c70; color: #ffffff; display: flex; align-items: center; gap: 18px; padding: 0 14px; font-size: 13px">
+    <span>main</span><span>VorldX Hub: connected</span><span>last sync 2 min ago</span><span style="margin-left: auto">Claude Code</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      [0, 'd', '.github/workflows'], [1, 'f', 'push-knowledge-to-hub.yml', 'added'],
+      [0, 'd', 'db'], [0, 'd', 'src'], [0, 'd', 'tests'],
+      [0, 'S', 'shared-knowledge-hub', 'synced'],
+      [1, 'd', 'Docs'], [2, 'f', 'ARCHITECTURE.md'], [2, 'f', 'Loyalty-Points.md'],
+      [1, 'd', 'Decks'], [2, 'f', '2026-12-10_11-00_Pricing-2027.pptx'],
+      [1, 'd', 'Media'], [2, 'f', '2026-12-11_17-00_Product-Demo.mp4', '84 MB'], [2, 'f', '2026-12-11_17-05_Checkout-Screen.png'],
+      [1, 'd', 'SOPs'], [1, 'f', 'README.md'],
+      [0, 'L', 'project-development-log', 'daily'],
+      [0, 'f', '.gitattributes', 'LFS'], [0, 'f', 'CLAUDE.md'], [0, 'f', 'package.json']
+    ];
+    let inShared = false;
+    const tree = rows.map(([lvl, k, name, note]) => {
+      if (lvl === 0) inShared = k === 'S';
+      const hl = k === 'S' || (inShared && lvl > 0);
+      const ic = k === 'f' ? 'width: 10px; height: 12px; flex: none; border: 1.5px solid #8790a0; border-radius: 2px' : 'width: 14px; height: 11px; flex: none; border-radius: 2px; background: ' + (k === 'S' ? '#14b8a6' : k === 'L' ? '#f2a11b' : '#6d8fd6');
+      return {
+        name, note: note || '', ic,
+        row: `display: flex; align-items: center; gap: 8px; height: 27px; padding: 0 12px 0 ${16 + lvl * 16}px; font-size: 13px; ${hl ? 'background: #173a38; color: #e6fffb;' : ''} ${k === 'S' ? 'font-weight: 600;' : ''} overflow: hidden; white-space: nowrap`,
+        tag: note ? 'flex: none; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #2c313c; color: #9fe6dc' : 'display: none'
+      };
+    });
+    return { tree };
+  }
+}
+</script>
+</body>
+</html>

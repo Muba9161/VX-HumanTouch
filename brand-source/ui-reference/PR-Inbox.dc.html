@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pull request inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Issues</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600">Pull requests</a>
+    <a href="#" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500">Explore</a>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #14b8a6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">R</div>
+  </nav>
+
+  <div style="flex: 1; padding: 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px">Pull requests · vorldx-knowledge-hub</h1>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+          <a href="#" style="{{t.style}}">{{t.label}}</a>
+        </sc-for>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; overflow: hidden">
+        <sc-for list="{{prs}}" as="p" hint-placeholder-count="7">
+          <a href="#" style="min-height: 64px; padding: 10px 16px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #eef2f9; text-decoration: none; color: #0f1a2e">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+              <b style="font-size: 15px; font-weight: 600">{{p.title}}</b>
+              <span style="font-size: 13px; color: #4a5874">{{p.meta}}</span>
+            </div>
+            <span style="{{p.badge}}">{{p.state}}</span>
+          </a>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample pull requests.</p>
+    </div>
+
+    <aside style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <b style="font-size: 16px">What each label means</b>
+      <sc-for list="{{legend}}" as="l" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="{{l.badge}}">{{l.state}}</span>
+          <span style="font-size: 14px; line-height: 1.45; color: #33415e">{{l.text}}</span>
+        </div>
+      </sc-for>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      'Needs review': ['#e6ecf8', '#1d4fd8', 'Waiting for a maintainer to look at it.'],
+      'Changes requested': ['#fff3d6', '#8a5a00', 'The reviewer asked for edits. The author updates the same pull request.'],
+      'Conflict': ['#fde4e8', '#a3123a', 'Someone else changed the same lines first. It must be fixed before merging.'],
+      'Approved': ['#e3f6ee', '#1a7f5a', 'Ready. A maintainer can merge it.'],
+      'Sync': ['#f1edff', '#5b3fc4', 'Opened automatically from a connected project.'],
+      'Merged': ['#eef1f6', '#4a5874', 'Live on main. The branch is cleaned up.']
+    };
+    const badge = s => `align-self: flex-start; flex: none; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: ${S[s][0]}; color: ${S[s][1]}`;
+    const tabs = [['Needs my review · 3', 1], ['Open · 7'], ['Merged'], ['Closed']].map(([label, on]) => ({ label, style: 'height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 600; ' + (on ? 'background: #0b1424; color: #ffffff' : 'background: #ffffff; color: #33415e; border: 1px solid #d3dbea') }));
+    const prs = [
+      ['#66 Travel claims: 15 working days', 'arjun · operations · 1 file · opened 1 hour ago', 'Conflict'],
+      ['#64 Social media posting SOP', 'priya · marketing · 1 file · updated 20 min ago', 'Changes requested'],
+      ['#63 docs(sync): sync knowledge from crm-app', 'sync from crm-app · 3 files', 'Sync'],
+      ['#61 Vendor payment approval SOP', 'arjun · operations · 2 files', 'Approved'],
+      ['#67 NDA template update', 'anita · legal · 1 file · opened 10 min ago', 'Needs review'],
+      ['#65 Travel claims: 10-day deadline', 'kabir · operations · merged 2 hours ago', 'Merged']
+    ].map(([title, meta, state]) => ({ title, meta, state, badge: badge(state) }));
+    const legend = Object.keys(S).map(state => ({ state, text: S[state][2], badge: badge(state) }));
+    return { tabs, prs, legend };
+  }
+}
+</script>
+</body>
+</html>

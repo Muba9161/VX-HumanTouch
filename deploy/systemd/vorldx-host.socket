@@ -1,0 +1,14 @@
+[Unit]
+Description=VorldX host helper socket (privileged commands for the companion)
+
+[Socket]
+ListenStream=/run/vorldx/host.sock
+SocketUser=root
+SocketGroup=vorldx
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+MaxConnections=8
+
+[Install]
+WantedBy=sockets.target

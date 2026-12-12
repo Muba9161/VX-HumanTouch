@@ -1,0 +1,65 @@
+# Hub -> Project sync.
+#
+# When a change to projects/<slug>/ lands on main, send it back to that
+# project's shared-knowledge-hub/ folder as a pull request on the project
+# (Forgejo or GitHub), using _system/project-repo-map.json to find the repo.
+#
+# Loop guard: commits whose message contains [skip-sync] are never synced
+# back; every sync commit this workflow makes carries it, as do the commits
+# that arrive from projects. Daily logs (project-development-log/) and
+# anything outside projects/<slug>/ are never sent.
+#
+# "Resync" (admin console or vorldx-hub resync <project>) runs this workflow by
+# hand for one project and sends its whole folder again.
+name: sync-knowledge-to-code-repos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/**"
+      - "!projects/*/project-development-log/**"
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder to send again (projects/<project>/)"
+        required: true
+
+concurrency:
+  group: sync-knowledge-to-code-repos
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip-sync]') }}
+    runs-on: docker
+    timeout-minutes: 30
+    steps:
+      - name: Tools
+        run: |
+          command -v git-lfs >/dev/null && command -v jq >/dev/null || {
+            apt-get update -qq && apt-get install -y -qq git-lfs jq >/dev/null; }
+          git lfs install --skip-repo >/dev/null
+
+      - name: Check out the hub
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Send changed project folders back to their repos
+        env:
+          SYNC_BOT_TOKEN: ${{ secrets.SYNC_BOT_TOKEN }}
+          GITHUB_SYNC_TOKEN: ${{ secrets.GITHUB_SYNC_TOKEN }}
+          HUB_URL: ${{ github.server_url }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PROJECT: ${{ github.event.inputs.project }}
+        run: |
+          curl -fsSL "$HUB_URL/vorldx/kit/vorldx-hub-sync" -o /usr/local/bin/vorldx-hub-sync
+          chmod +x /usr/local/bin/vorldx-hub-sync
+          if [ -n "$PROJECT" ]; then
+            vorldx-hub-sync --project "$PROJECT" --after "$AFTER"
+          else
+            vorldx-hub-sync --before "$BEFORE" --after "$AFTER"
+          fi

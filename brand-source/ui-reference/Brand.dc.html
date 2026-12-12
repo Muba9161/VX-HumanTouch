@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brand kit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 880px; box-sizing: border-box; background: #ffffff; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; padding: 44px 48px; display: flex; flex-direction: column; gap: 26px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 36px; line-height: 1.1">VorldX Human Touch brand kit</h1>
+      <p style="margin: 0; font-size: 16px; color: #4a5874">Every asset is traced from the VorldX Control Hub logo without changing its design.</p>
+    </div>
+    <code style="font-size: 13px; color: #4a5874; background: #eef2f9; padding: 6px 10px; border-radius: 6px">custom/public/assets/img/</code>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div data-picture-slot="contain" style="height: 130px; background: #0b1424; border-radius: 14px; color: #9fb0cc; font-size: 13px; display: flex; align-items: center; justify-content: center">Horizontal logo on dark</div>
+      <b style="font-size: 14px">logo-horizontal.svg · logo.svg</b>
+      <span style="font-size: 13px; color: #4a5874">Top navigation bar</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div data-picture-slot="contain" style="height: 130px; background: #f5f7fb; border: 1px solid #d3dbea; border-radius: 14px; color: #4a5874; font-size: 13px; display: flex; align-items: center; justify-content: center">Horizontal logo on light</div>
+      <b style="font-size: 14px">Light-surface version</b>
+      <span style="font-size: 13px; color: #4a5874">Wordmark contrast adjusted only</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div data-picture-slot="contain" style="height: 130px; background: #121e33; border-radius: 14px; color: #9fb0cc; font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center">Stacked logo</div>
+        <b style="font-size: 14px">logo-vertical.svg</b>
+        <span style="font-size: 13px; color: #4a5874">Login, splash</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div data-picture-slot="contain" style="height: 130px; background: #eef2f9; border-radius: 14px; color: #4a5874; font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center">Icon mark</div>
+        <b style="font-size: 14px">icon-mark.svg</b>
+        <span style="font-size: 13px; color: #4a5874">Narrow phones</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">App and browser icons</h2>
+    <div style="display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap">
+      <sc-for list="{{icons}}" as="ic" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+          <div style="{{ic.box}}"></div>
+          <span style="font-size: 13px; font-weight: 600">{{ic.name}}</span>
+          <span style="font-size: 13px; color: #4a5874">{{ic.size}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">Theme colours <span style="font-weight: 400; font-size: 14px; color: #8a5a00">placeholders until taken from the logo</span></h2>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{colors}}" as="c" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="{{c.box}}"></div>
+          <b style="font-size: 14px">{{c.role}}</b>
+          <code style="font-size: 13px; color: #4a5874">{{c.hex}}</code>
+          <span style="font-size: 13px; color: #4a5874">{{c.var}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const icons = [['favicon.png', '32 × 32', 32], ['favicon.png', '64 × 64', 64], ['apple-touch-icon.png', '180 × 180', 90], ['icon-192.png', '192 × 192', 96], ['icon-512.png', '512 × 512', 128], ['favicon.svg', 'any size', 48]]
+      .map(([name, size, px]) => ({ name, size, box: `width: ${px}px; height: ${px}px; border-radius: ${Math.round(px * 0.22)}px; background: #0b1424; border: 2px solid #2f6bff` }));
+    const colors = [['Primary', '#2F6BFF', '--color-primary'], ['Primary hover', '#1D4FD8', '--color-primary-hover'], ['Accent', '#14B8A6', '--color-accent'], ['Nav background', '#0B1424', '--color-nav-bg'], ['Light neutral', '#F5F7FB', 'light theme body'], ['Dark neutral', '#121E33', 'dark theme body']]
+      .map(([role, hex, v]) => ({ role, hex, var: v, box: `height: 72px; border-radius: 12px; background: ${hex}; border: 1px solid #d3dbea` }));
+    return { icons, colors };
+  }
+}
+</script>
+</body>
+</html>

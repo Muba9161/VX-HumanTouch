@@ -1,0 +1,33 @@
+{
+  "name": "vorldx-human-touch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VorldX Human Touch — white-labelled Forgejo knowledge hub, the VorldX companion service and the vorldx-hub / vorldx command lines",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "workspaces": [
+    "companion",
+    "tools/brand"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @vorldx/companion",
+    "build": "npm run build -w @vorldx/companion",
+    "start": "npm run start -w @vorldx/companion",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && npm run test:shell",
+    "test:shell": "bash tests/shell/run.sh",
+    "test:e2e": "npm run test:e2e -w @vorldx/companion",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,css,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,css,yml,yaml}\"",
+    "brand": "npm run build -w @vorldx/brand-tools",
+    "db:generate": "npm run db:generate -w @vorldx/companion",
+    "db:migrate": "npm run db:migrate -w @vorldx/companion"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin employees</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d4fd8}a:hover{color:#163fae}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #f5f7fb; color: #0f1a2e; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <nav style="height: 56px; flex: none; background: #0b1424; padding: 0 28px; display: flex; align-items: center; gap: 22px; color: #ffffff">
+    <div data-picture-slot="contain" style="width: 132px; height: 32px; background: #15223a; border-radius: 6px; color: #9fb0cc; font-size: 12px; display: flex; align-items: center; justify-content: center">Horizontal logo</div>
+    <span style="font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #ff8fa3; color: #3b0a16">Site administration</span>
+    <div style="flex: 1"></div>
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #2f6bff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">D</div>
+  </nav>
+  <div style="flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr) 340px">
+    <aside style="background: #ffffff; border-right: 1px solid #d3dbea; padding: 18px 12px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{menu}}" as="m" hint-placeholder-count="8">
+        <a href="{{m.href}}" style="{{m.style}}">{{m.label}}</a>
+      </sc-for>
+    </aside>
+
+    <main style="padding: 24px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; flex: 1">Employees <span style="color: #6b7a96; font-weight: 500">58</span></h1>
+        <a href="#" style="height: 40px; padding: 0 14px; display: flex; align-items: center; border: 1px solid #d3dbea; border-radius: 10px; background: #ffffff; text-decoration: none; color: #0f1a2e; font-weight: 600; font-size: 14px">Import CSV</a>
+      </div>
+      <label style="height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #ffffff; border: 1px solid #d3dbea; border-radius: 10px; font-size: 14px; color: #6b7a96">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" placeholder="Search by name, email or division" style="flex: 1; border: 0; outline: none; font: 15px Inter, sans-serif">
+      </label>
+      <div style="background: #ffffff; border: 1px solid #d3dbea; border-radius: 12px; overflow: hidden">
+        <div style="height: 40px; padding: 0 14px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 112px; gap: 10px; align-items: center; background: #eef2f9; font-size: 13px; font-weight: 600; color: #4a5874">
+          <span>Employee</span><span>Division</span><span>Last sign-in</span><span>Status</span>
+        </div>
+        <sc-for list="{{users}}" as="u" hint-placeholder-count="8">
+          <div style="min-height: 54px; padding: 6px 14px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 112px; gap: 10px; align-items: center; border-top: 1px solid #eef2f9; font-size: 14px">
+            <span style="display: flex; flex-direction: column"><b style="font-weight: 600">{{u.name}}</b><span style="font-size: 13px; color: #6b7a96">{{u.email}}</span></span>
+            <span style="color: #33415e">{{u.div}}</span>
+            <span style="color: #33415e">{{u.seen}}</span>
+            <span style="{{u.badge}}">{{u.status}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #6b7a96">Sample employees.</p>
+    </main>
+
+    <aside style="background: #ffffff; border-left: 1px solid #d3dbea; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 19px">Add employee</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="fn" style="font-size: 14px; font-weight: 600">Full name</label>
+        <input id="fn" value="Ritu Sharma" style="height: 42px; padding: 0 12px; border: 1px solid #d3dbea; border-radius: 10px; font: 15px Inter, sans-serif">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="em" style="font-size: 14px; font-weight: 600">Work email</label>
+        <input id="em" value="ritu@vorldx.com" style="height: 42px; padding: 0 12px; border: 1px solid #d3dbea; border-radius: 10px; font: 15px Inter, sans-serif">
+        <span style="font-size: 13px; color: #6b7a96">Username will be: ritu</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="dv" style="font-size: 14px; font-weight: 600">Division</label>
+        <select id="dv" style="height: 42px; padding: 0 12px; border: 1px solid #d3dbea; border-radius: 10px; font: 15px Inter, sans-serif; background: #ffffff"><option>marketing</option></select>
+      </div>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: #2f6bff">Also a Knowledge-Maintainer</label>
+      <button style="height: 46px; border: 0; border-radius: 10px; background: #2f6bff; color: #ffffff; font: 600 15px Inter, sans-serif">Create account</button>
+      <div style="background: #e8f8f5; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; color: #134e48">
+        <b style="font-size: 14px">Same as on the server</b>
+        <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; overflow-wrap: anywhere">vorldx-hub add-user ritu ritu@vorldx.com marketing</code>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [['Overview', 'Admin-Overview.dc.html'], ['Employees', 'Admin-Users.dc.html'], ['Divisions & teams', 'Teams.dc.html'], ['Connected projects', 'Admin-Sync.dc.html'], ['Pull requests', 'PR-Inbox.dc.html'], ['Runners', 'Actions.dc.html'], ['Backups & system', 'Admin-System.dc.html'], ['Command line', 'Admin-CLI.dc.html']];
+    const cur = 'Employees';
+    const menu = items.map(([label, href]) => ({ label, href, style: 'min-height: 44px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; text-decoration: none; font-size: 15px; ' + (label === cur ? 'background: #e6ecf8; color: #0f1a2e; font-weight: 600' : 'color: #33415e') }));
+    const B = { Active: '#e3f6ee;color:#1a7f5a', 'Not signed in': '#fff3d6;color:#8a5a00', Admin: '#fde4e8;color:#a3123a', Disabled: '#eef1f6;color:#5b6a86' };
+    const users = [
+      ['Doc', 'admin@vorldx.com', 'all', 'now', 'Admin'],
+      ['Priya', 'priya@vorldx.com', 'marketing', '2 hours ago', 'Active'],
+      ['Rahul', 'rahul@vorldx.com', 'maintainer', '10 min ago', 'Active'],
+      ['Arjun', 'arjun@vorldx.com', 'operations', 'yesterday', 'Active'],
+      ['Meera', 'meera@vorldx.com', 'sales', '1 hour ago', 'Active'],
+      ['Anita', 'anita@vorldx.com', 'legal', 'never', 'Not signed in'],
+      ['Vikram', 'vikram@vorldx.com', 'legal', 'never', 'Not signed in'],
+      ['Karan', 'karan@vorldx.com', 'marketing', 'left 3 Nov', 'Disabled']
+    ].map(([name, email, div, seen, status]) => ({ name, email, div, seen, status, badge: 'justify-self: start; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: ' + B[status] }));
+    return { menu, users };
+  }
+}
+</script>
+</body>
+</html>
