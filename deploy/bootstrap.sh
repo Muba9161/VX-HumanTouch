@@ -233,8 +233,11 @@ APPS="$(api GET /user/applications/oauth2)"
 APP_ID="$(jq -r '.[] | select(.name == "VorldX companion") | .id' <<<"$APPS" | head -n1)"
 APP_CLIENT="$(jq -r '.[] | select(.name == "VorldX companion") | .client_id' <<<"$APPS" | head -n1)"
 if [[ -n "$APP_ID" && "$APP_CLIENT" == "$(vx_env_get OAUTH_CLIENT_ID || true)" && -n "$(vx_env_get OAUTH_CLIENT_SECRET || true)" ]]; then
-  api PATCH "/user/applications/oauth2/$APP_ID" "$(jq -n --arg r "$REDIRECT" \
-    '{name:"VorldX companion", redirect_uris:[$r], confidential_client:true, skip_secondary_authorization:true}')" >/dev/null
+  APP="$(api PATCH "/user/applications/oauth2/$APP_ID" "$(jq -n --arg r "$REDIRECT" \
+    '{name:"VorldX companion", redirect_uris:[$r], confidential_client:true, skip_secondary_authorization:true}')")"
+  # Forgejo issues a new client secret whenever the app is updated: keep it, or sign-in breaks.
+  NEW_SECRET="$(jq -r '.client_secret // empty' <<<"$APP")"
+  [[ -z "$NEW_SECRET" ]] || vx_env_set OAUTH_CLIENT_SECRET "$NEW_SECRET"
   vx_info "exists (client $APP_CLIENT)"
 else
   # The secret is shown only at creation, so an app without a stored secret is replaced.
