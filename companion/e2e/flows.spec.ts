@@ -91,11 +91,13 @@ test.describe('an employee', () => {
 
   test('sees the connected projects and the sync health', async ({ page }) => {
     await page.goto('/vorldx/projects');
-    const billing = page.getByRole('listitem').filter({ hasText: 'billing-api/' });
+    const row = (slug: string) =>
+      page
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link', { name: slug, exact: true }) });
+    const billing = row('billing-api');
     await expect(billing).toContainText('token expired');
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'brand-campaign-2027/' }),
-    ).toContainText('Not in Git');
+    await expect(row('brand-campaign-2027')).toContainText('Not in Git');
   });
 
   test('reads the daily logs, today and this week', async ({ page }) => {
