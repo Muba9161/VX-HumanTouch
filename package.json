@@ -20,7 +20,7 @@
     "test": "npm run test --workspaces --if-present && npm run test:shell",
     "test:shell": "bash tests/shell/run.sh",
     "test:e2e": "npm run test:e2e -w @vorldx/companion",
-    "preview": "npm run preview -w @vorldx/companion --",
+    "dev:local": "npm run dev:local -w @vorldx/companion --",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,css,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,css,yml,yaml}\"",
     "brand": "npm run build -w @vorldx/brand-tools",

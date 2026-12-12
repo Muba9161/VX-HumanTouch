@@ -8,7 +8,6 @@ export default defineConfig([
   globalIgnores([
     '.next/**',
     '.next-e2e/**',
-    '.next-preview/**',
     'out/**',
     'build/**',
     'coverage/**',

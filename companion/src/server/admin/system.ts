@@ -12,6 +12,8 @@ import { str } from '@/server/lib/validation';
 
 export interface SystemStatus {
   checked_at: string;
+  /** Set by the local development helper: backups and the runner exist on the server only. */
+  local?: boolean;
   site: { http_status: number; ok: boolean; cert_days_left: number | null };
   forgejo: { version: string; state: string; since: string };
   database: { forgejo: string; postgres_version: string; size: number };

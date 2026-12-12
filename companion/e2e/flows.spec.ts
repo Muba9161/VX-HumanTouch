@@ -47,6 +47,9 @@ test.describe('signing in', () => {
     await page.getByLabel('Account menu for Doc').click();
     await expect(page.getByRole('link', { name: 'Admin console' })).toBeVisible();
     await page.getByRole('button', { name: 'Sign out of these pages' }).click();
+    // Back to the portal's home, which is Forgejo's (as on the server).
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await page.goto('/connect');
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   });
 

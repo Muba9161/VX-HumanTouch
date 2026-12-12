@@ -51,33 +51,46 @@ DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' companion/.env.local)" npm run db:m
 npm run dev        # http://localhost:3100
 ```
 
-`npm run dev` talks to a real Forgejo at `FORGEJO_INTERNAL_URL` (on the server, or one you run
-yourself): without one, pages that need sign-in cannot sign you in.
+`npm run dev` runs the companion alone. To use the whole portal on this computer (sign in, Forgejo's
+pages, the admin console), run it with a local Forgejo instead.
 
-### Try everything locally (no server needed)
+### The whole portal locally: `npm run dev:local`
+
+Needs Docker Desktop running and `DATABASE_URL` set in `companion/.env.local` (above).
 
 ```bash
-TEST_DATABASE_URL=postgresql://postgres:<password>@127.0.0.1:5432/postgres npm run preview
+npm run dev:local
 ```
 
-Open <http://localhost:3100/connect> and sign in as **Doc** (Executive-Admin) or **Meera**
-(employee), no password. The preview runs the companion with a stand-in Forgejo (sign-in, sample
-projects, daily reports, versions and admin data) and a fake root helper, in a database of its own
-(`vorldx_companion_preview`, recreated on every start; no other database is touched). Stop
-`npm run dev` first, or use another port: `npm run preview -- --port 3102`.
+It starts **Forgejo 15.0.13 in Docker** (the server's release, branded with `forgejo/custom/`), and
+on the first run sets it up the way `deploy/bootstrap.sh` sets up the server: the super admin `doc`,
+the sync bot, the `VorldX` organisation and its teams, the Knowledge Hub, Executive Vault and
+starter template with their real starting content from `seeds/`, protection, labels, the
+companion's sign-in app and the label webhook. No sample data. It then fills in
+`companion/.env.local`, applies database migrations, and runs the companion on
+<http://localhost:3100> with a local stand-in for the server's root helper (so the admin console's
+buttons and connect codes work against the local Forgejo; backups exist on the server only).
+
+Open <http://localhost:3100>, choose **Employee Sign In**, and sign in as `doc` with the password
+it prints (saved in `companion/local/.state.json`, git-ignored). The first time, Forgejo asks once
+to authorise the companion. Forgejo keeps its data in a Docker volume between runs:
+
+```bash
+docker compose -f companion/local/compose.yaml down       # stop Forgejo (keeps its data)
+docker compose -f companion/local/compose.yaml down -v    # stop it and delete its data
+```
 
 ### Through a VS Code dev tunnel
 
-Forward the port in VS Code (Ports → Forward a Port → 3100), copy the tunnel address, and pass it
-on, so sign-in returns to the tunnel instead of `localhost`:
+Forward port 3100 in VS Code (Ports → Forward a Port), then pass the tunnel's address so sign-in
+returns there instead of `localhost`:
 
 ```bash
-TEST_DATABASE_URL=... npm run preview -- --url https://<id>-3100.<region>.devtunnels.ms
+npm run dev:local -- --url https://<id>-3100.<region>.devtunnels.ms
 ```
 
-For `npm run dev`, set `VX_PUBLIC_URL` in `companion/.env.local` to the tunnel address instead.
-Dev tunnel addresses (`*.devtunnels.ms`) and `VX_PUBLIC_URL` are allowed to load the dev server's
-scripts; other sites are not.
+Dev tunnel addresses (`*.devtunnels.ms`) and `VX_PUBLIC_URL` may load the dev server's scripts;
+other sites may not.
 
 The command lines print their help without a server:
 
