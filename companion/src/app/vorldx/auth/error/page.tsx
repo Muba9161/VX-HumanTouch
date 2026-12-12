@@ -18,11 +18,11 @@ export default async function AuthErrorPage({
 }) {
   const { reason = 'expired' } = await searchParams;
   return (
-    <Page caller={null} width="max-w-xl">
+    <Page caller={null} narrow>
       <Notice tone="warn" title="Sign-in did not finish">
         {REASONS[reason] ?? REASONS.expired}
       </Notice>
-      <Link href="/vorldx/auth/login" className="vx-btn vx-btn-primary mt-4">
+      <Link href="/vorldx/auth/login" className="vx-btn vx-btn-primary mt-2 self-start">
         Try again
       </Link>
     </Page>
