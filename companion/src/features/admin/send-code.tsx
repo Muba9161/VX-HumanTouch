@@ -36,7 +36,7 @@ export function SendCode({
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 grid-cols-1 gap-2">
       <div>
         <button type="button" className="vx-btn vx-btn-primary" onClick={make} disabled={busy}>
           {busy ? 'Making a code…' : `Send ${forUser} a new connect code`}
@@ -44,7 +44,7 @@ export function SendCode({
       </div>
       {error ? <Notice tone="bad">{error}</Notice> : null}
       {code ? (
-        <div className="grid gap-2">
+        <div className="grid min-w-0 grid-cols-1 gap-2">
           <pre className="vx-code">{code.command}</pre>
           <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={code.command} label="Copy command" className="vx-btn vx-btn-sm" />
