@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { CopyButton } from '@/components/ui/copy-button';
 import { Notice } from '@/components/ui/notice';
 import { ApiError, getJson, postJson } from '@/lib/api-client';
@@ -21,7 +21,6 @@ interface CodeStatus {
   project: string;
   host: Host;
   pr_url: string | null;
-  scheduler: string | null;
 }
 
 const HOSTS: { value: Host; label: string }[] = [
@@ -45,37 +44,30 @@ function toSlug(value: string): string {
     .slice(0, 50);
 }
 
-function Step({
-  n,
-  done,
-  title,
+function StepHeading({
+  badge,
+  badgeClass,
   children,
+  id,
 }: {
-  n: number;
-  done?: boolean;
-  title: string;
-  children: React.ReactNode;
+  badge: ReactNode;
+  badgeClass: string;
+  children: ReactNode;
+  id: string;
 }) {
   return (
-    <section className="vx-card p-4 sm:p-6" aria-labelledby={`step-${n}`}>
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${done ? 'bg-ok text-white' : 'bg-primary text-on-primary'}`}
-        >
-          {done ? '✓' : n}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id={`step-${n}`} className="text-lg font-semibold">
-            {title}
-          </h2>
-          <div className="mt-3">{children}</div>
-        </div>
-      </div>
-    </section>
+    <div className="flex items-center gap-2.5">
+      <span aria-hidden className={`vx-step ${badgeClass}`}>
+        {badge}
+      </span>
+      <h2 id={id} className="m-0 font-sans text-[17px] font-bold">
+        {children}
+      </h2>
+    </div>
   );
 }
 
+/** Canvas: Connect a project — three steps side by side. */
 export function ConnectWizard({
   divisions,
   initialProject,
@@ -133,18 +125,23 @@ export function ConnectWizard({
 
   const connected = status?.status === 'connected';
   const expired = status?.status === 'expired';
+  const slug = project || 'crm-app';
 
   return (
-    <div className="grid gap-4">
-      <Step n={1} done={Boolean(code)} title="Name it">
-        <form onSubmit={submit} noValidate className="grid gap-4 sm:max-w-lg">
+    <div className="grid grid-cols-1 items-stretch gap-[18px] lg:grid-cols-3">
+      {/* 1 · Name it */}
+      <section className="vx-card-lg flex flex-col gap-3.5 p-5" aria-labelledby="step-1">
+        <StepHeading id="step-1" badge="1" badgeClass="bg-primary text-on-primary">
+          Name it
+        </StepHeading>
+        <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-3.5">
           <div>
             <label htmlFor={ids.project} className="vx-label">
               Project name
             </label>
             <input
               id={ids.project}
-              className="vx-input font-mono"
+              className="vx-input"
               value={project}
               onChange={(e) => {
                 setProject(toSlug(e.target.value));
@@ -160,7 +157,7 @@ export function ConnectWizard({
               id={`${ids.project}-hint`}
               className={`vx-hint ${fieldErrors.project ? 'text-bad' : ''}`}
             >
-              {fieldErrors.project ?? `Becomes projects/${project || 'crm-app'}/ in the hub`}
+              {fieldErrors.project ?? `Becomes projects/${slug}/ in the hub`}
             </p>
           </div>
           <div>
@@ -184,13 +181,13 @@ export function ConnectWizard({
               <p className="vx-hint text-bad">{fieldErrors.division}</p>
             ) : null}
           </div>
-          <fieldset>
-            <legend className="vx-label">Where does it live?</legend>
-            <div className="grid gap-2">
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="vx-label p-0">Where does it live?</legend>
+            <div className="flex flex-col">
               {HOSTS.map((h) => (
                 <label
                   key={h.value}
-                  className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 ${host === h.value ? 'border-primary bg-primary-soft' : 'border-line bg-raised'}`}
+                  className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px]"
                 >
                   <input
                     type="radio"
@@ -198,7 +195,7 @@ export function ConnectWizard({
                     value={h.value}
                     checked={host === h.value}
                     onChange={() => setHost(h.value)}
-                    className="size-4 accent-[var(--vx-primary)]"
+                    className="m-0 size-[18px] accent-[var(--vx-primary)]"
                   />
                   {h.label}
                 </label>
@@ -206,89 +203,101 @@ export function ConnectWizard({
             </div>
           </fieldset>
           {error ? <Notice tone="bad">{error}</Notice> : null}
-          <div>
-            <button type="submit" className="vx-btn vx-btn-primary" disabled={busy}>
+          <div className="mt-auto">
+            <button type="submit" className="vx-btn vx-btn-primary w-full" disabled={busy}>
               {busy ? 'Making your command…' : code ? 'Make a new command' : 'Get my command'}
             </button>
           </div>
         </form>
-      </Step>
+      </section>
 
-      {code ? (
-        <Step
-          n={2}
-          done={status?.status === 'redeemed' || connected}
-          title="Copy your personal command"
+      {/* 2 · Copy your personal command (the dark card) */}
+      <section
+        className="vx-dark-card flex flex-col gap-3.5 rounded-2xl p-5"
+        aria-labelledby="step-2"
+      >
+        <StepHeading id="step-2" badge="2" badgeClass="bg-[var(--vx-accent)] text-nav">
+          Copy your personal command
+        </StepHeading>
+        {code ? (
+          <>
+            <code
+              aria-label="Your connect command"
+              className="block rounded-[10px] bg-on-dark-raised p-3.5 font-mono text-[15px] leading-normal text-[var(--vx-accent)] [overflow-wrap:anywhere]"
+            >
+              {code.command}
+            </code>
+            <CopyButton
+              text={code.command}
+              label="Copy command"
+              className="vx-btn vx-btn-primary vx-btn-lg w-full border-0"
+            />
+            <p className="m-0 text-sm leading-normal text-on-dark-muted">
+              The code <strong className="text-nav-text">{code.code}</strong> carries your login and
+              project settings. It works once and expires in 15 minutes.
+            </p>
+            <p className="m-0 rounded-[10px] bg-on-dark-raised p-3 text-sm leading-normal text-on-dark-muted">
+              Prefer AI? Tell Claude Code or Codex in your project: <i>“{code.ai_prompt}”</i>.
+            </p>
+          </>
+        ) : (
+          <p className="m-0 text-sm leading-normal text-on-dark-muted">
+            Fill in step 1 and press <strong className="text-nav-text">Get my command</strong>. Your
+            personal one-line command appears here: it carries your login and project settings,
+            works once and expires in 15 minutes.
+          </p>
+        )}
+      </section>
+
+      {/* 3 · Paste it in your project */}
+      <section className="vx-card-lg flex flex-col gap-3.5 p-5" aria-labelledby="step-3">
+        <StepHeading
+          id="step-3"
+          badge={connected ? '✓' : '3'}
+          badgeClass={connected ? 'bg-ok text-white' : 'bg-strong text-muted'}
         >
-          <pre className="vx-code" aria-label="Your connect command">
-            {code.command}
-          </pre>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <CopyButton text={code.command} label="Copy command" />
-          </div>
-          <p className="mt-3 text-[15px]">
-            The code <strong className="font-mono">{code.code}</strong> carries your login and
-            project settings. It works once and expires in 15 minutes.
-          </p>
-          <p className="mt-2 text-[15px] text-muted">
-            Prefer AI? Tell Claude Code or Codex in your project: “{code.ai_prompt}”.
-          </p>
-        </Step>
-      ) : null}
-
-      {code ? (
-        <Step n={3} done={connected} title="Paste it in your project">
-          {!connected ? (
-            <>
-              <p>
-                In VS Code: Terminal › New Terminal, paste, press Enter. This page updates by
-                itself.
-              </p>
-              <p className="mt-2 text-sm text-muted" aria-live="polite">
-                {expired
-                  ? 'This code expired before it was used.'
-                  : status?.status === 'redeemed'
-                    ? 'The command is running in your project…'
-                    : 'Waiting for the command to run…'}
-              </p>
-              {expired ? (
-                <button type="button" className="vx-btn mt-3" onClick={() => setCode(null)}>
-                  Get a new command
-                </button>
+          Paste it in your project
+        </StepHeading>
+        <p className="m-0 text-sm leading-normal text-muted">
+          In VS Code: Terminal › New Terminal, paste, press Enter. This page updates by itself.
+        </p>
+        {connected && status ? (
+          <div role="status" className="vx-box-ok flex flex-col gap-2">
+            <strong className="text-base">{code?.project} is connected</strong>
+            <span className="text-sm">✓ shared-knowledge-hub/ folder added</span>
+            <span className="text-sm">✓ project-development-log/ added, daily at 19:00</span>
+            <span className="text-sm">✓ sync set up for {HOST_NAME[status.host]}</span>
+            <span className="text-sm">
+              ✓ projects/{code?.project}/ ready in the hub
+              {status.pr_url ? (
+                <>
+                  {' '}
+                  (
+                  <a className="vx-link" href={status.pr_url}>
+                    pull request
+                  </a>
+                  )
+                </>
               ) : null}
-            </>
-          ) : (
-            <div role="status">
-              <p className="text-lg font-semibold text-ok">{code.project} is connected</p>
-              <ul className="mt-2 grid gap-1">
-                <li>✓ shared-knowledge-hub/ folder added</li>
-                <li>✓ project-development-log/ added, daily at 19:00</li>
-                <li>✓ sync set up for {HOST_NAME[status.host]}</li>
-                <li>
-                  ✓ projects/{code.project}/ ready in the hub
-                  {status.pr_url ? (
-                    <>
-                      {' '}
-                      (
-                      <a className="vx-link" href={status.pr_url}>
-                        pull request
-                      </a>
-                      )
-                    </>
-                  ) : null}
-                </li>
-              </ul>
-              <p className="mt-3 text-muted">
-                Files in shared-knowledge-hub/ arrive as pull requests; the daily log arrives every
-                evening.
-              </p>
-              <Link href="/vorldx/projects" className="vx-btn vx-btn-primary mt-4">
-                See connected projects
-              </Link>
-            </div>
-          )}
-        </Step>
-      ) : null}
+            </span>
+          </div>
+        ) : code ? (
+          <p className="m-0 text-sm text-muted" aria-live="polite">
+            {expired
+              ? 'This code expired before it was used. Make a new command in step 1.'
+              : status?.status === 'redeemed'
+                ? 'The command is running in your project…'
+                : 'Waiting for the command to run…'}
+          </p>
+        ) : null}
+        <p className="m-0 text-sm leading-normal text-muted">
+          Files in <strong className="text-text">shared-knowledge-hub/</strong> arrive as pull
+          requests; the daily log arrives every evening.
+        </p>
+        <Link href="/vorldx/projects" className="vx-btn mt-auto w-full">
+          See connected projects
+        </Link>
+      </section>
     </div>
   );
 }

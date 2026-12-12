@@ -16,12 +16,14 @@ export default async function ConnectPage({
   const { project = '' } = await searchParams;
   const divisions = await listDivisions(caller.auth).catch(() => []);
   return (
-    <Page caller={caller} current="connect" width="max-w-3xl">
+    <Page caller={caller} current="connect">
       <PageTitle title="Connect a project you already work on">
-        Two steps. No token to paste, no questions in the terminal.
+        <span className="text-base">
+          Two steps. No token to paste, no questions in the terminal.
+        </span>
       </PageTitle>
       <ConnectWizard divisions={divisions} initialProject={project} />
-      <p className="mt-6 text-sm text-muted">
+      <p className="vx-note-text m-0">
         Want to read what the command does first? It is published at{' '}
         <a className="vx-link" href="/connect.sh">
           /connect.sh
