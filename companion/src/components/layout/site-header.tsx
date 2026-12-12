@@ -56,7 +56,7 @@ export function SiteHeader({
         {caller ? (
           <details className="relative shrink-0">
             <summary
-              className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full bg-primary text-[15px] font-semibold text-on-primary [&::-webkit-details-marker]:hidden"
+              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-primary text-[15px] font-semibold text-on-primary [&::-webkit-details-marker]:hidden"
               aria-label={`Account menu for ${caller.fullName}`}
             >
               {initial}

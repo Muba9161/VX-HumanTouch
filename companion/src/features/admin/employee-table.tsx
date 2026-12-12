@@ -96,7 +96,7 @@ function RowActions({
             </label>
             <select
               id={`move-${row.username}`}
-              className="vx-input min-h-9 py-1 text-sm"
+              className="vx-input py-1 text-sm"
               value={move}
               onChange={(e) => setMove(e.target.value)}
             >
