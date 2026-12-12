@@ -1,5 +1,5 @@
 import { expect, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
-import { E2E } from './settings';
+import { E2E } from '../sandbox/settings';
 
 /** Sign the browser in as one of the seeded sessions. */
 export async function signIn(context: BrowserContext, who: 'exec' | 'employee'): Promise<void> {

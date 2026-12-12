@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { NEW_SHA, OLD_SHA, SOP_PATH } from './fixtures';
+import { NEW_SHA, OLD_SHA, SOP_PATH } from '../sandbox/fixtures';
 import {
   expectNoHorizontalScroll,
   expectTapTargets,

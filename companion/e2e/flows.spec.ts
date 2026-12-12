@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { OLD_SHA, SOP_PATH } from './fixtures';
+import { OLD_SHA, SOP_PATH } from '../sandbox/fixtures';
 import { signIn } from './helpers';
-import { E2E } from './settings';
+import { E2E } from '../sandbox/settings';
 
 /** The main things people do, end to end against the stand-in Forgejo and helper. */
 
@@ -32,6 +32,37 @@ test.describe('signed out', () => {
     expect((await request.get('/vorldx/kit/vorldx')).status()).toBe(200);
     expect((await request.get('/vorldx/kit/project-kit/ai-rules.md')).status()).toBe(200);
     expect((await request.get('/vorldx/kit/project-kit/..%2F..%2F.env')).status()).toBe(404);
+  });
+});
+
+test.describe('signing in', () => {
+  test('goes through Forgejo and back, and out again', async ({ page }) => {
+    await page.goto('/connect');
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await page.getByRole('link', { name: /Doc · Executive-Admin/ }).click();
+    await expect(page).toHaveURL(/\/connect$/);
+    await expect(
+      page.getByRole('heading', { name: /Connect a project you already work on/ }),
+    ).toBeVisible();
+    await page.getByLabel('Account menu for Doc').click();
+    await expect(page.getByRole('link', { name: 'Admin console' })).toBeVisible();
+    await page.getByRole('button', { name: 'Sign out of these pages' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  });
+
+  test('an employee gets no admin console link', async ({ page }) => {
+    await page.goto('/vorldx/logs');
+    await page.getByRole('link', { name: /Meera · employee/ }).click();
+    await expect(page).toHaveURL(/\/vorldx\/logs$/);
+    await page.getByLabel('Account menu for Meera').click();
+    await expect(page.getByRole('link', { name: 'Connect a project' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Admin console' })).toHaveCount(0);
+  });
+
+  test('pages that belong to Forgejo explain themselves locally', async ({ page }) => {
+    const res = await page.goto('/explore/repos');
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'This page is part of Forgejo' })).toBeVisible();
   });
 });
 

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import { E2E } from './e2e/settings';
+import { E2E } from './sandbox/settings';
 
 /**
  * Browser tests at phone and desktop widths. The companion runs against a
