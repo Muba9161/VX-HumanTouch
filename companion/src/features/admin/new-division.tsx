@@ -46,7 +46,12 @@ export function NewDivision() {
 
   if (!open) {
     return (
-      <button type="button" className="vx-btn" onClick={() => setOpen(true)} aria-expanded={false}>
+      <button
+        type="button"
+        className="vx-btn sm:min-h-[42px] text-sm"
+        onClick={() => setOpen(true)}
+        aria-expanded={false}
+      >
         New division
       </button>
     );

@@ -44,18 +44,18 @@ export default async function EmployeesPage({
   }
   const portal = getServerEnv().VX_PUBLIC_URL;
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">
-          Employees <span className="text-muted">{rows.length}</span>
-        </h1>
-        <ImportCsv />
-      </div>
-      {error ? <Notice tone="bad">{error}</Notice> : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+    <div className="grid min-h-full grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-3.5 px-4 py-5 sm:p-6">
+        <div className="flex items-center gap-2.5">
+          <h1 className="vx-h1 flex-1 text-[26px]">
+            Employees <span className="font-medium text-muted">{rows.length}</span>
+          </h1>
+          <ImportCsv />
+        </div>
+        {error ? <Notice tone="bad">{error}</Notice> : null}
         <EmployeeTable rows={rows} divisions={divisions} portal={portal} initialFilter={status} />
-        <AddEmployee divisions={divisions} portal={portal} />
       </div>
+      <AddEmployee divisions={divisions} portal={portal} />
     </div>
   );
 }

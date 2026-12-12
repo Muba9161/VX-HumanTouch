@@ -60,11 +60,15 @@ export function AddEmployee({ divisions, portal }: { divisions: string[]; portal
   }
 
   return (
-    <section id="add" className="vx-card grid gap-3 p-4" aria-labelledby="add-title">
-      <h2 id="add-title" className="text-lg font-semibold">
+    <section
+      id="add"
+      className="flex flex-col gap-3.5 border-t border-line bg-raised p-[22px] xl:border-l xl:border-t-0"
+      aria-labelledby="add-title"
+    >
+      <h2 id="add-title" className="m-0 font-sans text-[19px] font-bold">
         Add employee
       </h2>
-      <form onSubmit={submit} className="grid gap-3">
+      <form onSubmit={submit} className="flex flex-col gap-3.5">
         <div>
           <label htmlFor={ids.name} className="vx-label">
             Full name
@@ -112,27 +116,33 @@ export function AddEmployee({ divisions, portal }: { divisions: string[]; portal
             <option value="">(no division)</option>
           </select>
         </div>
-        <label htmlFor={ids.maint} className="flex min-h-11 items-center gap-3">
+        <label htmlFor={ids.maint} className="flex min-h-11 items-center gap-2.5 text-sm">
           <input
             id={ids.maint}
             type="checkbox"
-            className="size-4"
+            className="m-0 size-[18px] accent-[var(--vx-primary)]"
             checked={maintainer}
             onChange={(e) => setMaintainer(e.target.checked)}
           />
           Also a Knowledge-Maintainer
         </label>
         {error ? <Notice tone="bad">{error}</Notice> : null}
-        <div>
-          <button
-            type="submit"
-            className="vx-btn vx-btn-primary"
-            disabled={busy || !name.trim() || !email.trim()}
-          >
-            {busy ? 'Creating…' : 'Create account'}
-          </button>
-        </div>
+        <button
+          type="submit"
+          className="vx-btn vx-btn-primary min-h-[46px] border-0"
+          disabled={busy || !name.trim() || !email.trim()}
+        >
+          {busy ? 'Creating…' : 'Create account'}
+        </button>
       </form>
+      <div className="vx-box-accent flex flex-col gap-1.5">
+        <b className="text-sm">Same as on the server</b>
+        <code className="font-mono text-[13px] [overflow-wrap:anywhere]">
+          vorldx-hub add-user {username || '<username>'} {email || '<email>'}
+          {division ? ` ${division}` : ''}
+          {maintainer ? ' --maintainer' : ''}
+        </code>
+      </div>
       {added ? (
         added.password ? (
           <ShareLogin portal={portal} username={added.username} password={added.password} />

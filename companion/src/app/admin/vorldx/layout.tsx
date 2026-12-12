@@ -30,14 +30,22 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     { label: 'Command line', href: '/admin/vorldx/cli' },
   ];
   return (
-    <>
-      <SiteHeader caller={caller} current="admin" title="Site administration" />
-      <div className="mx-auto grid w-full max-w-6xl gap-4 px-3 py-4 sm:px-4 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
-        {caller.isExec ? <AdminNav items={items} /> : <div />}
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader caller={caller} current="admin" admin />
+      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <aside className="border-b border-line bg-raised px-3 py-2 lg:border-b-0 lg:border-r lg:py-[18px]">
+          {caller.isExec ? <AdminNav items={items} /> : null}
+        </aside>
         <main id="main" className="min-w-0">
-          {caller.isExec ? children : <Forbidden who="Executive-Admins" />}
+          {caller.isExec ? (
+            children
+          ) : (
+            <div className="p-6">
+              <Forbidden who="Executive-Admins" />
+            </div>
+          )}
         </main>
       </div>
-    </>
+    </div>
   );
 }

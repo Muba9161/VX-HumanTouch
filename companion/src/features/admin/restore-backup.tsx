@@ -35,7 +35,11 @@ export function RestoreBackup({ stamp, label }: { stamp: string; label: string }
 
   if (!open) {
     return (
-      <button type="button" className="vx-btn vx-btn-sm" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="vx-btn vx-btn-sm border-transparent bg-transparent text-primary"
+        onClick={() => setOpen(true)}
+      >
         Restore
       </button>
     );

@@ -18,7 +18,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
   return (
     <nav
       aria-label="Site administration"
-      className="-mx-1 flex gap-1 overflow-x-auto lg:mx-0 lg:flex-col lg:overflow-visible"
+      className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5 lg:overflow-visible"
     >
       {items.map((item) => {
         const current = !item.external && isCurrent(item.href);
