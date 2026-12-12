@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs';
 import net from 'node:net';
 import { BACKUPS, DIVISIONS, EMPLOYEES, systemStatus } from './fixtures';
-import { E2E } from './settings';
+import type { Sandbox } from './settings';
 
 /**
  * Plays scripts/host-helper.sh for the admin console: one JSON request line
@@ -42,8 +42,8 @@ function answer(req: Request) {
   }
 }
 
-export function startFakeHelper(): Promise<net.Server> {
-  if (process.platform !== 'win32') rmSync(E2E.helperSocket, { force: true });
+export function startFakeHelper(sb: Sandbox): Promise<net.Server> {
+  if (process.platform !== 'win32') rmSync(sb.helperSocket, { force: true });
   const server = net.createServer((socket) => {
     let buffer = '';
     socket.on('data', (chunk) => {
@@ -59,5 +59,5 @@ export function startFakeHelper(): Promise<net.Server> {
       socket.end(`${JSON.stringify(reply)}\n`);
     });
   });
-  return new Promise((resolve) => server.listen(E2E.helperSocket, () => resolve(server)));
+  return new Promise((resolve) => server.listen(sb.helperSocket, () => resolve(server)));
 }

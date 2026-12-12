@@ -51,10 +51,33 @@ DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' companion/.env.local)" npm run db:m
 npm run dev        # http://localhost:3100
 ```
 
-Check it at <http://localhost:3100/vorldx/api/health>, <http://localhost:3100/connect.sh> and
-<http://localhost:3100/vorldx/kit/vorldx>. Pages that need sign-in go through Forgejo's OAuth, so
-they work end to end on the server (or with the browser tests below), not against a plain local
-database.
+`npm run dev` talks to a real Forgejo at `FORGEJO_INTERNAL_URL` (on the server, or one you run
+yourself): without one, pages that need sign-in cannot sign you in.
+
+### Try everything locally (no server needed)
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres:<password>@127.0.0.1:5432/postgres npm run preview
+```
+
+Open <http://localhost:3100/connect> and sign in as **Doc** (Executive-Admin) or **Meera**
+(employee), no password. The preview runs the companion with a stand-in Forgejo (sign-in, sample
+projects, daily reports, versions and admin data) and a fake root helper, in a database of its own
+(`vorldx_companion_preview`, recreated on every start; no other database is touched). Stop
+`npm run dev` first, or use another port: `npm run preview -- --port 3102`.
+
+### Through a VS Code dev tunnel
+
+Forward the port in VS Code (Ports → Forward a Port → 3100), copy the tunnel address, and pass it
+on, so sign-in returns to the tunnel instead of `localhost`:
+
+```bash
+TEST_DATABASE_URL=... npm run preview -- --url https://<id>-3100.<region>.devtunnels.ms
+```
+
+For `npm run dev`, set `VX_PUBLIC_URL` in `companion/.env.local` to the tunnel address instead.
+Dev tunnel addresses (`*.devtunnels.ms`) and `VX_PUBLIC_URL` are allowed to load the dev server's
+scripts; other sites are not.
 
 The command lines print their help without a server:
 
@@ -81,7 +104,7 @@ npx playwright install chromium     # once
 TEST_DATABASE_URL=postgresql://postgres:<password>@127.0.0.1:5432/postgres npm run test:e2e
 ```
 
-They start the companion on port 3101 with a stand-in Forgejo API (`companion/e2e/mock-forgejo.ts`)
+They start the companion on port 3101 with a stand-in Forgejo (`companion/sandbox/`)
 and a fake root helper, and recreate a `vorldx_companion_e2e` database on the server in
 `TEST_DATABASE_URL` with sample projects and reports. Each page must render, never scroll sideways,
 log no errors and, on phones, have 44 px tap targets; the main flows (connect, daily logs, compare and

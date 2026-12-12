@@ -11,14 +11,43 @@ const securityHeaders = [
   { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ];
 
+const isDev = process.env.NODE_ENV === 'development';
+
+/** The host people open in development, e.g. a VS Code dev tunnel set as VX_PUBLIC_URL. */
+function publicHost(): string[] {
+  try {
+    return process.env.VX_PUBLIC_URL ? [new URL(process.env.VX_PUBLIC_URL).hostname] : [];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The sandbox (browser tests, npm run preview) builds into its own folder, beside npm run dev.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Development only: the dev server's scripts may load from VS Code dev tunnels and VX_PUBLIC_URL.
+  allowedDevOrigins: ['**.devtunnels.ms', ...publicHost()],
   poweredByHeader: false,
   // Keep generated agent docs out of the project (generated .md lives in local-docs/).
   agentRules: false,
   experimental: { agentUpgrade: false },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
+  },
+  // Development only, like nginx on the server: whatever is not a companion route (Forgejo's
+  // sign-in, pull requests, settings) goes to Forgejo at FORGEJO_INTERNAL_URL.
+  async rewrites() {
+    if (!isDev) return [];
+    const forgejo = (process.env.FORGEJO_INTERNAL_URL || 'http://127.0.0.1:3000').replace(
+      /\/$/,
+      '',
+    );
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [{ source: '/:path*', destination: `${forgejo}/:path*` }],
+    };
   },
 };
 
