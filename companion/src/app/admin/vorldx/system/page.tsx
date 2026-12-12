@@ -54,7 +54,9 @@ export default async function SystemPage() {
         <ul className="vx-table m-0 list-none p-0">
           {backups.length === 0 && !backupError ? (
             <li className="px-3.5 py-4 text-sm text-muted">
-              No backups yet. The first one runs tonight at 03:00.
+              {status?.local
+                ? 'Backups run on the server only (nightly at 03:00); this computer keeps none.'
+                : 'No backups yet. The first one runs tonight at 03:00.'}
             </li>
           ) : null}
           {backups.map((b) => (

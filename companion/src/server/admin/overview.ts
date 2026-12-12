@@ -140,14 +140,16 @@ export async function adminOverview(caller: Caller): Promise<Overview> {
     });
     const last = status.backups.last;
     const lastAt = last ? new Date(last.finished_at) : null;
-    const stale = !lastAt || now - lastAt.getTime() > 26 * 3_600_000;
+    const stale = !status.local && (!lastAt || now - lastAt.getTime() > 26 * 3_600_000);
     tiles.push({
       label: 'Last backup',
       value: lastAt ? istTime(lastAt) : 'none',
       note: lastAt
         ? `${istDate(lastAt) === istDate() ? 'today' : ago(lastAt)} · ${humanSize(last!.size)} · ${last!.ok ? 'OK' : 'failed'}`
-        : 'no backup yet',
-      tone: stale ? 'warn' : 'ok',
+        : status.local
+          ? 'backups run on the server'
+          : 'no backup yet',
+      tone: stale ? 'warn' : status.local ? 'plain' : 'ok',
     });
     if (stale)
       alerts.push({
@@ -165,7 +167,7 @@ export async function adminOverview(caller: Caller): Promise<Overview> {
         href: '/admin/vorldx/system',
       });
     }
-    if (status.runner.state !== 'active') {
+    if (status.runner.state !== 'active' && !status.local) {
       alerts.push({
         level: 'warn',
         text: 'The automation runner is offline, so syncs and daily-log fallbacks wait.',
