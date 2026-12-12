@@ -1,8 +1,29 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { pageCaller } from '@/server/auth/guards';
 import type { ThemePreference } from '@/server/auth/identity';
 import './globals.css';
+
+// The artifact's typefaces, self-hosted by Next.js (no request to Google from people's browsers).
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-space-grotesk',
+  display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '600'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: { default: 'VorldX Human Touch', template: '%s · VorldX Human Touch' },
@@ -41,7 +62,11 @@ async function themeAttribute(): Promise<'light' | 'dark' | undefined> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" data-theme={await themeAttribute()}>
+    <html
+      lang="en-IN"
+      data-theme={await themeAttribute()}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="min-h-dvh bg-surface antialiased">
         <a
           href="#main"

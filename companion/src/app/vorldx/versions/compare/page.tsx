@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Page } from '@/components/layout/page';
+import { Page, PageTitle } from '@/components/layout/page';
 import { Notice } from '@/components/ui/notice';
 import { FileSide } from '@/features/versions/file-side';
 import { ReasonForm } from '@/features/versions/reason-form';
@@ -22,18 +22,6 @@ export const metadata: Metadata = { title: 'Compare and restore' };
 export const dynamic = 'force-dynamic';
 
 type Search = { repo?: string; path?: string; from?: string; to?: string };
-
-function label(v: Version | undefined, sha: string, current: boolean): string {
-  if (!v) return sha.slice(0, 8);
-  return [
-    current ? 'Today' : shortDay(v.date),
-    v.author,
-    v.pr ? `#${v.pr}` : null,
-    current ? 'current' : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
 
 /** Both versions of the file and their differences. Throws for bad links or missing access. */
 async function loadComparison(caller: Caller, params: Search) {
@@ -87,42 +75,55 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const fromDay = fromVersion ? shortDay(fromVersion.date) : from.slice(0, 8);
   const fromLinks = versionLinks(ref.repo, ref.path, from);
   const historyHref = `/vorldx/versions?${new URLSearchParams({ repo: ref.repo, path: ref.path })}`;
+  const side = (v: Version | undefined, sha: string, current: boolean) =>
+    v ? (
+      <>
+        <b>{current ? 'Today' : shortDay(v.date)}</b> · {v.author}
+        {v.pr ? ` · #${v.pr}` : ''}
+        {current ? ' · current' : ''}
+      </>
+    ) : (
+      <b>{sha.slice(0, 8)}</b>
+    );
   return (
     <Page caller={caller} current="versions">
-      <Link href={historyHref} className="vx-link text-sm">
+      <Link href={historyHref} className="vx-link self-start text-sm">
         ← Back to history
       </Link>
-      <h1 className="mt-2 break-words text-2xl font-semibold">{name}</h1>
-      <p className="mt-1 text-muted">
-        Compare {fromDay} version with{' '}
-        {toIsCurrent
-          ? 'today’s'
-          : `the version of ${toVersion ? shortDay(toVersion.date) : to.slice(0, 8)}`}
-      </p>
-      <div className="mb-5 mt-3 flex flex-wrap gap-2">
-        <a className="vx-btn" href={fromLinks.download}>
-          Download {fromDay} version
-        </a>
-        <a className="vx-btn vx-btn-primary" href="#restore">
-          Restore this version
-        </a>
-      </div>
+      <PageTitle
+        eyebrow={name}
+        title={`Compare ${fromDay} version with ${toIsCurrent ? 'today’s' : `the version of ${toVersion ? shortDay(toVersion.date) : to.slice(0, 8)}`}`}
+        actions={
+          <>
+            <a className="vx-btn min-h-[46px] px-[18px]" href={fromLinks.download}>
+              Download {fromDay} version
+            </a>
+            <button
+              type="submit"
+              form="restore-form"
+              className="vx-btn vx-btn-primary hidden min-h-[46px] border-0 px-[18px] sm:inline-flex"
+            >
+              Restore this version
+            </button>
+          </>
+        }
+      />
       {diff && !diff.changed ? <Notice tone="info">These two versions are the same.</Notice> : null}
       {diff?.tooLong ? (
         <Notice tone="info">
           The files are long, so every line between the first and last change is marked.
         </Notice>
       ) : null}
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FileSide
-          heading={label(fromVersion, from, false)}
+          heading={side(fromVersion, from, false)}
           file={before}
           lines={diff?.before ?? null}
           path={ref.path}
           downloadUrl={fromLinks.download}
         />
         <FileSide
-          heading={label(toVersion, to, toIsCurrent)}
+          heading={side(toVersion, to, toIsCurrent)}
           file={after}
           lines={diff?.after ?? null}
           path={ref.path}
@@ -131,17 +132,24 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       </div>
       <section
         id="restore"
-        className="vx-card mt-6 grid gap-3 p-4 sm:p-6"
+        className="grid grid-cols-1 items-center gap-5 rounded-[14px] border-2 border-primary bg-raised p-[18px] md:grid-cols-2"
         aria-labelledby="restore-title"
       >
-        <h2 id="restore-title" className="text-lg font-semibold">
-          Restore this version
-        </h2>
-        <p className="text-[15px] text-muted">
-          Opens pull request “Restore {name} to {fromDay} version”. A maintainer approves it like
-          any other change. The newer version stays in history.
-        </p>
+        <div className="flex flex-col gap-1.5">
+          <h2 id="restore-title" className="m-0 font-sans text-base font-bold">
+            Restore this version
+          </h2>
+          <p className="m-0 text-sm leading-normal text-muted">
+            Opens pull request{' '}
+            <b className="text-text">
+              “Restore {name} to {fromDay} version”
+            </b>
+            . A maintainer approves it like any other change. The newer version stays in history.
+          </p>
+        </div>
         <ReasonForm
+          formId="restore-form"
+          headerSubmit
           endpoint="/vorldx/api/versions/restore"
           payload={{ repo: ref.repo, path: ref.path, version: from }}
           submitLabel="Restore this version"
@@ -149,7 +157,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
           done="A maintainer reviews it like any other change."
         />
       </section>
-      <p className="mt-4 text-sm text-muted">
+      <p className="vx-note-text m-0">
         For decks, PDFs and videos the two sides show previews and file sizes instead of text.
       </p>
     </Page>

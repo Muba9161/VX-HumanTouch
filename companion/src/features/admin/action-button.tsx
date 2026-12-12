@@ -52,8 +52,13 @@ export function ActionButton({
   }
 
   return (
-    <span className="inline-flex flex-col gap-1">
-      <button type="button" className={cls} onClick={run} disabled={busy}>
+    <span className="flex flex-col gap-1">
+      <button
+        type="button"
+        className={`${cls} sm:min-h-[42px] text-sm`}
+        onClick={run}
+        disabled={busy}
+      >
         {busy ? (busyLabel ?? 'Working…') : label}
       </button>
       {message ? (

@@ -38,7 +38,12 @@ export function SendCode({
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2">
       <div>
-        <button type="button" className="vx-btn vx-btn-primary" onClick={make} disabled={busy}>
+        <button
+          type="button"
+          className="vx-btn vx-btn-primary min-h-[46px] w-full border-0"
+          onClick={make}
+          disabled={busy}
+        >
           {busy ? 'Making a code…' : `Send ${forUser} a new connect code`}
         </button>
       </div>

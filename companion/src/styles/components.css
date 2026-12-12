@@ -1,14 +1,103 @@
 /*
- * Shared component styles for the companion pages, matching Forgejo's look
- * (the canvas screens): white cards on a soft surface, 44px touch targets.
+ * Shared component styles, measured from the artifact (brand-source/ui-reference):
+ * white cards with a soft border on a pale surface, 10 px rounded controls,
+ * table headers on the strong surface, dark cards in the navigation colour.
+ * Colours come from the logo's tokens, never from the canvas placeholders.
  */
 @layer components {
+  /* --- Type ---------------------------------------------------------------- */
+  .vx-h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  @media (max-width: 640px) {
+    .vx-h1 {
+      font-size: 24px;
+    }
+  }
+  .vx-h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .vx-sub {
+    font-size: 15px;
+    color: var(--vx-text-muted);
+  }
+  .vx-note-text {
+    font-size: 13px;
+    color: var(--vx-text-muted);
+  }
+
+  /* --- Surfaces ------------------------------------------------------------ */
   .vx-card {
     background: var(--vx-surface-raised);
     border: 1px solid var(--vx-border);
+    border-radius: 14px;
+  }
+  .vx-card-lg {
+    background: var(--vx-surface-raised);
+    border: 1px solid var(--vx-border);
+    border-radius: 16px;
+  }
+  .vx-dark-card {
+    background: var(--vx-nav-bg);
+    color: var(--vx-nav-text);
+    border-radius: 14px;
+  }
+  .vx-table {
+    background: var(--vx-surface-raised);
+    border: 1px solid var(--vx-border);
     border-radius: 12px;
+    overflow: hidden;
+  }
+  .vx-table-head {
+    background: var(--vx-surface-strong);
+    border-bottom: 1px solid var(--vx-border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--vx-text-muted);
+  }
+  .vx-row + .vx-row {
+    border-top: 1px solid var(--vx-surface-strong);
+  }
+  /* Boxes with a message: a caution note, an accent tip, a problem. */
+  .vx-box-warn {
+    background: var(--vx-warning-soft);
+    color: var(--vx-warning);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .vx-box-accent {
+    background: var(--vx-accent-soft);
+    color: var(--vx-accent-strong);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .vx-box-bad {
+    background: var(--vx-danger-soft);
+    color: var(--vx-danger);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .vx-box-ok {
+    background: var(--vx-success-soft);
+    color: var(--vx-success);
+    border-radius: 12px;
+    padding: 16px;
   }
 
+  /* --- Controls ------------------------------------------------------------ */
   .vx-btn {
     display: inline-flex;
     align-items: center;
@@ -16,7 +105,7 @@
     gap: 8px;
     min-height: 44px;
     padding: 0 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid var(--vx-border);
     background: var(--vx-surface-raised);
     color: var(--vx-text);
@@ -44,19 +133,51 @@
   }
   .vx-btn-danger {
     color: var(--vx-danger);
-    border-color: var(--vx-danger);
+    border-color: color-mix(in srgb, var(--vx-danger) 35%, transparent);
   }
   .vx-btn-danger:hover {
     background: var(--vx-danger-soft);
+  }
+  .vx-btn-lg {
+    min-height: 48px;
+    font-size: 16px;
   }
   .vx-btn-sm {
     min-height: 36px;
     padding: 0 12px;
     font-size: 14px;
+    border-radius: 8px;
   }
+  /* Filter tabs (Today · This week · Pick a date; View · History). */
+  .vx-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--vx-border);
+    background: var(--vx-surface-raised);
+    color: var(--vx-text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .vx-pill:hover {
+    background: var(--vx-hover);
+  }
+  .vx-pill[aria-current='page'],
+  .vx-pill-active {
+    background: var(--vx-nav-bg);
+    border-color: var(--vx-nav-bg);
+    color: var(--vx-nav-text);
+  }
+
   /* On phones and touch screens every control is a 44 px target. */
   @media (max-width: 640px), (pointer: coarse) {
-    .vx-btn-sm {
+    .vx-btn-sm,
+    .vx-pill {
       min-height: 44px;
     }
   }
@@ -64,12 +185,16 @@
   .vx-input {
     width: 100%;
     min-height: 44px;
-    padding: 8px 12px;
+    padding: 0 12px;
     border: 1px solid var(--vx-border);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--vx-surface-raised);
     color: var(--vx-text);
+    font: inherit;
     font-size: 15px;
+  }
+  textarea.vx-input {
+    padding: 10px 12px;
   }
   .vx-input:focus {
     outline: 2px solid var(--vx-focus);
@@ -87,27 +212,41 @@
     color: var(--vx-text-muted);
   }
 
+  /* --- Bits ---------------------------------------------------------------- */
   .vx-code {
     font-family: var(--font-mono);
     font-size: 14px;
     background: var(--vx-nav-bg);
     color: var(--vx-nav-text);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 12px 14px;
     overflow-x: auto;
     white-space: pre;
   }
-
   .vx-dot {
     width: 10px;
     height: 10px;
     flex: none;
     border-radius: 999px;
   }
-
   .vx-link {
     color: var(--vx-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .vx-link:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  /* The numbered circles of the Connect steps. */
+  .vx-step {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-weight: 600;
   }
 }

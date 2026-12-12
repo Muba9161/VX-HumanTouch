@@ -44,7 +44,7 @@ export default async function UndoPage({ searchParams }: { searchParams: Promise
   }
   const pull = data?.pull;
   return (
-    <Page caller={caller} current="versions" width="max-w-3xl">
+    <Page caller={caller} current="versions" narrow>
       <PageTitle title="Need to go back?" />
       {!data || !pull ? (
         <Notice tone="bad">{error}</Notice>
@@ -55,7 +55,7 @@ export default async function UndoPage({ searchParams }: { searchParams: Promise
         </Notice>
       ) : (
         <div className="grid gap-4">
-          <div className="vx-card p-4">
+          <div className="vx-card flex flex-col gap-1 p-4">
             <p className="font-semibold">
               #{pull.number} {pull.title}
             </p>
@@ -70,6 +70,7 @@ export default async function UndoPage({ searchParams }: { searchParams: Promise
             approves it like any other change, and this version stays in history.
           </p>
           <ReasonForm
+            formId="undo-form"
             endpoint="/vorldx/api/versions/undo"
             payload={{ repo: data.repo, pr: pull.number }}
             submitLabel="Undo this change"

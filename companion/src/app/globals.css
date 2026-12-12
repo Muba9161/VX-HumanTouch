@@ -31,11 +31,18 @@
   --color-warn-soft: var(--vx-warning-soft);
   --color-bad: var(--vx-danger);
   --color-bad-soft: var(--vx-danger-soft);
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif;
-  --font-mono:
-    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  /* The artifact's type: Inter for text, Space Grotesk for headings, JetBrains Mono for code. */
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-on-dark-muted: var(--vx-on-dark-muted);
+  --color-on-dark-raised: var(--vx-on-dark-raised);
+}
+
+:root {
+  /* Text and panels on the dark navigation colour (dark cards, code, the admin pill). */
+  --vx-on-dark-muted: color-mix(in srgb, var(--vx-nav-text) 72%, var(--vx-nav-bg));
+  --vx-on-dark-raised: color-mix(in srgb, var(--vx-nav-text) 9%, var(--vx-nav-bg));
 }
 
 html {
@@ -51,11 +58,17 @@ html[data-theme='dark'] {
 }
 
 body {
-  background: var(--vx-body);
+  background: var(--vx-surface);
   color: var(--vx-text);
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 :focus-visible {

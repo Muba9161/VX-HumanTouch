@@ -23,7 +23,7 @@ const PAGES: { path: string; heading: RegExp }[] = [
   { path: `/vorldx/versions?path=${sop}`, heading: /Travel-Claims-SOP\.md/ },
   {
     path: `/vorldx/versions/compare?path=${sop}&from=${OLD_SHA}`,
-    heading: /Travel-Claims-SOP\.md/,
+    heading: /^Compare .+ version with today’s$/,
   },
   { path: '/vorldx/undo?pr=65', heading: /Need to go back\?/ },
   { path: '/admin/vorldx', heading: /things? needs? you|Everything is running/ },

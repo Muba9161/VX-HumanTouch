@@ -162,24 +162,37 @@ export function EmployeeTable({
     );
   }, [rows, query, onlyNew]);
 
+  const COLS = 'md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_112px_88px]';
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor="employee-search" className="sr-only">
-          Search employees
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label className="flex min-h-11 flex-1 items-center gap-2 rounded-[10px] border border-line bg-raised px-3 text-sm text-muted">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+          </svg>
+          <span className="sr-only">Search employees</span>
+          <input
+            id="employee-search"
+            type="search"
+            className="min-h-11 flex-1 border-0 bg-transparent text-[15px] text-text outline-none"
+            placeholder="Search by name, email or division"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
-        <input
-          id="employee-search"
-          type="search"
-          className="vx-input sm:max-w-xs"
-          placeholder="Search name, email or division"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <label className="flex min-h-11 items-center gap-2 text-[15px]">
+        <label className="flex min-h-11 items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="size-4"
+            className="m-0 size-[18px] accent-[var(--vx-primary)]"
             checked={onlyNew}
             onChange={(e) => setOnlyNew(e.target.checked)}
           />
@@ -194,37 +207,41 @@ export function EmployeeTable({
           ) : null}
         </div>
       ) : null}
-      <div className="vx-card">
+      <div className="vx-table">
         <div
-          className="hidden grid-cols-[1.6fr_1fr_1fr_0.9fr_auto] gap-3 border-b border-line bg-strong px-4 py-2 text-sm font-semibold text-muted md:grid"
+          className={`vx-table-head hidden h-10 items-center gap-2.5 px-3.5 md:grid ${COLS}`}
           aria-hidden
         >
           <span>Employee</span>
           <span>Division</span>
           <span>Last sign-in</span>
           <span>Status</span>
-          <span className="w-20" />
+          <span />
         </div>
-        {shown.length === 0 ? <p className="px-4 py-6 text-muted">No one matches.</p> : null}
-        <ul>
+        {shown.length === 0 ? (
+          <p className="m-0 px-4 py-6 text-sm text-muted">
+            {rows.length === 0 ? 'No employees to show.' : 'No one matches.'}
+          </p>
+        ) : null}
+        <ul className="m-0 list-none p-0">
           {shown.map((r) => (
             <li
               key={r.username}
-              className="grid gap-1 border-b border-line px-4 py-3 last:border-b-0 md:grid-cols-[1.6fr_1fr_1fr_0.9fr_auto] md:items-center md:gap-3"
+              className={`vx-row grid min-h-[54px] items-center gap-1 px-3.5 py-1.5 text-sm md:gap-2.5 ${COLS}`}
             >
-              <span className="min-w-0">
-                <span className="block font-semibold">{r.name || r.username}</span>
-                <span className="block truncate text-sm text-muted">{r.email}</span>
+              <span className="flex min-w-0 flex-col">
+                <b className="font-semibold">{r.name || r.username}</b>
+                <span className="truncate text-[13px] text-muted">{r.email}</span>
               </span>
-              <span className="text-[15px]">
+              <span className="text-muted">
                 {r.admin ? 'all' : r.divisions.join(', ') || '–'}
-                {r.maintainer ? <span className="text-muted"> · maintainer</span> : null}
+                {r.maintainer && !r.admin ? ' · maintainer' : ''}
               </span>
-              <span className="text-[15px] text-muted">{r.lastSeen}</span>
+              <span className="text-muted">{r.lastSeen}</span>
               <span>
                 <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
               </span>
-              <span className="md:w-20 md:text-right">
+              <span className="md:text-right">
                 <RowActions row={r} divisions={divisions} onResult={setResult} />
               </span>
             </li>

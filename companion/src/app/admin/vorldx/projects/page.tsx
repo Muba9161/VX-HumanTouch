@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Dot } from '@/components/ui/badge';
-import { EmptyState } from '@/components/ui/notice';
 import { ActionButton } from '@/features/admin/action-button';
 import { SendCode } from '@/features/admin/send-code';
 import { whereItLives } from '@/features/projects/host-badge';
@@ -58,118 +57,121 @@ export default async function AdminProjectsPage({
     projects.find((p) => p.lastSyncStatus === 'failed') ??
     projects[0];
   const events = selected ? await listSyncEvents({ project: selected.slug, limit: 8 }) : [];
+  const h = selected ? health(selected) : null;
 
   return (
-    <div className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Connected projects</h1>
-      {projects.length === 0 ? (
-        <EmptyState title="No projects connected yet">
-          People connect projects from{' '}
-          <Link className="vx-link" href="/connect">
-            Connect a project
-          </Link>
-          , or you can send someone a code with vorldx-hub connect-code.
-        </EmptyState>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <ul className="grid grid-cols-1 content-start gap-2">
+    <div className="grid min-h-full grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="flex min-w-0 flex-col gap-3.5 px-4 py-5 sm:p-6">
+        <h1 className="vx-h1 text-[26px]">Connected projects</h1>
+        {projects.length === 0 ? (
+          <p className="vx-card m-0 p-5 text-[15px] text-muted">
+            No project is connected yet. People connect theirs from{' '}
+            <Link className="vx-link" href="/connect">
+              Connect a project
+            </Link>
+            , or you can make someone a code with{' '}
+            <code className="font-mono text-[13px]">vorldx-hub connect-code</code>.
+          </p>
+        ) : (
+          <ul className="m-0 grid list-none grid-cols-1 content-start gap-2.5 p-0">
             {projects.map((p) => {
-              const h = health(p);
+              const ph = health(p);
               const current = p.slug === selected?.slug;
               return (
                 <li key={p.slug}>
                   <Link
                     href={`/admin/vorldx/projects?project=${p.slug}`}
                     aria-current={current ? 'true' : undefined}
-                    className={`flex min-h-16 items-center gap-3 rounded-xl bg-raised px-4 py-2.5 no-underline ${current ? 'border-2 border-primary' : 'border border-line hover:bg-hover'}`}
+                    className={`flex min-h-16 items-center gap-3 rounded-xl bg-raised px-3.5 py-2.5 text-text no-underline ${current ? 'border-2 border-primary' : 'border border-line hover:bg-hover'}`}
                   >
-                    <Dot level={h.level} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-text">{p.slug}</span>
-                      <span className="block truncate text-sm text-muted">{meta(p)}</span>
+                    <Dot level={ph.level} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <b className="text-[15px]">{p.slug}</b>
+                      <span className="truncate text-[13px] text-muted">{meta(p)}</span>
                     </span>
-                    <span className={`text-[13px] font-semibold ${TEXT[h.level]}`}>{h.label}</span>
+                    <span className={`text-[13px] font-semibold ${TEXT[ph.level]}`}>
+                      {ph.label}
+                    </span>
                   </Link>
                 </li>
               );
             })}
           </ul>
+        )}
+      </div>
 
-          {selected ? (
-            <section
-              className="vx-card grid min-w-0 grid-cols-1 content-start gap-4 p-4 sm:p-5"
-              aria-labelledby="project-detail"
-            >
-              <div>
-                <p className={`text-sm font-semibold ${TEXT[health(selected).level]}`}>
-                  {health(selected).label === 'Stopped' ? 'Sync stopped' : health(selected).label}
-                </p>
-                <h2 id="project-detail" className="text-xl font-semibold">
-                  {selected.slug}
-                </h2>
-                <p className="text-sm text-muted">
-                  {[
-                    whereItLives(selected.host, selected.repoUrl, selected.connectedBy),
-                    selected.connectedBy,
-                    selected.division,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  {' · '}
-                  {humanSize(selected.bytes)}
-                </p>
-              </div>
-              {selected.lastSyncStatus === 'failed' ? (
-                <p className="rounded-lg bg-bad-soft px-3 py-2 text-[15px]">
-                  The last sync failed ({selected.lastSyncDetail || 'no detail'}). Changes in its
-                  shared-knowledge-hub/ are not reaching the hub
-                  {selected.lastOkSyncAt ? ` since ${ago(selected.lastOkSyncAt)}` : ''}.
-                </p>
-              ) : null}
-              <div>
-                <h3 className="mb-1 text-sm font-semibold">Recent sync log</h3>
-                {events.length === 0 ? (
-                  <p className="text-sm text-muted">No sync runs recorded yet.</p>
-                ) : (
-                  <pre className="overflow-x-auto rounded-lg bg-strong px-3 py-2 font-mono text-[13px] leading-6">
-                    {events.map((e) => syncEventLine(e, false)).join('\n')}
-                  </pre>
-                )}
-              </div>
-              <SendCode
-                forUser={selected.connectedBy}
-                project={selected.slug}
-                division={selected.division}
-                host={selected.host}
-              />
-              <div className="flex flex-wrap items-start gap-2">
-                {/* One button that changes its label, so its confirmation survives the refresh. */}
-                <ActionButton
-                  key={`pause-${selected.slug}`}
-                  url={`/vorldx/api/projects/${selected.slug}/pause`}
-                  body={{ paused: selected.status !== 'paused' }}
-                  label={selected.status === 'paused' ? 'Resume sync' : 'Pause sync'}
-                />
-                {selected.status !== 'paused' && selected.host !== 'folder' ? (
-                  <ActionButton
-                    url={`/vorldx/api/projects/${selected.slug}/resync`}
-                    label="Send hub files again"
-                  />
-                ) : null}
-                <ActionButton
-                  url={`/vorldx/api/projects/${selected.slug}/disconnect`}
-                  label="Disconnect"
-                  variant="danger"
-                  confirm={`Disconnect ${selected.slug}? Syncing stops and its tokens are revoked; projects/${selected.slug}/ stays in the hub.`}
-                />
-              </div>
-              <p className="text-sm text-muted">
-                Disconnect keeps projects/{selected.slug}/ in the hub; it just stops new syncs.
-              </p>
-            </section>
+      {selected && h ? (
+        <aside
+          className="flex min-w-0 flex-col gap-3.5 border-t border-line bg-raised p-[22px] xl:border-l xl:border-t-0"
+          aria-labelledby="project-detail"
+        >
+          <div className="flex flex-col gap-1">
+            <span className={`text-[13px] font-semibold ${TEXT[h.level]}`}>
+              {h.label === 'Stopped' ? 'Sync stopped' : h.label}
+            </span>
+            <h2 id="project-detail" className="m-0 font-sans text-[22px] font-bold">
+              {selected.slug}
+            </h2>
+            <span className="text-sm text-muted [overflow-wrap:anywhere]">
+              {[
+                whereItLives(selected.host, selected.repoUrl, selected.connectedBy),
+                selected.connectedBy,
+                selected.division,
+              ]
+                .filter(Boolean)
+                .join(' · ')}{' '}
+              · {humanSize(selected.bytes)}
+            </span>
+          </div>
+          {selected.lastSyncStatus === 'failed' ? (
+            <p className="vx-box-bad m-0">
+              The last sync failed ({selected.lastSyncDetail || 'no detail'}). Changes in its
+              shared-knowledge-hub/ are not reaching the hub
+              {selected.lastOkSyncAt ? ` since ${ago(selected.lastOkSyncAt)}` : ''}.
+            </p>
           ) : null}
-        </div>
-      )}
+          <div className="flex flex-col gap-2">
+            <b className="text-sm">Recent sync log</b>
+            {events.length === 0 ? (
+              <p className="m-0 text-sm text-muted">No sync runs recorded yet.</p>
+            ) : (
+              <pre className="m-0 overflow-x-auto whitespace-pre-wrap rounded-[10px] bg-nav p-3 font-mono text-[12.5px] leading-relaxed text-on-dark-muted">
+                {events.map((e) => syncEventLine(e, false)).join('\n')}
+              </pre>
+            )}
+          </div>
+          <SendCode
+            forUser={selected.connectedBy}
+            project={selected.slug}
+            division={selected.division}
+            host={selected.host}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            {/* One button that changes its label, so its confirmation survives the refresh. */}
+            <ActionButton
+              key={`pause-${selected.slug}`}
+              url={`/vorldx/api/projects/${selected.slug}/pause`}
+              body={{ paused: selected.status !== 'paused' }}
+              label={selected.status === 'paused' ? 'Resume sync' : 'Pause sync'}
+            />
+            <ActionButton
+              url={`/vorldx/api/projects/${selected.slug}/disconnect`}
+              label="Disconnect"
+              variant="danger"
+              confirm={`Disconnect ${selected.slug}? Syncing stops and its tokens are revoked; projects/${selected.slug}/ stays in the hub.`}
+            />
+          </div>
+          {selected.status !== 'paused' && selected.host !== 'folder' ? (
+            <ActionButton
+              url={`/vorldx/api/projects/${selected.slug}/resync`}
+              label="Send hub files again"
+            />
+          ) : null}
+          <span className="text-[13px] leading-normal text-muted">
+            Disconnect keeps projects/{selected.slug}/ in the hub; it just stops new syncs.
+          </span>
+        </aside>
+      ) : null}
     </div>
   );
 }
