@@ -68,6 +68,12 @@ export function SiteHeader({
               <Link href="/connect" className="block rounded-md px-3 py-2 hover:bg-hover">
                 Connect a project
               </Link>
+              <a
+                href="/user/settings/appearance"
+                className="block rounded-md px-3 py-2 hover:bg-hover"
+              >
+                Light or dark theme
+              </a>
               {caller.isExec ? (
                 <Link href="/admin/vorldx" className="block rounded-md px-3 py-2 hover:bg-hover">
                   Admin console

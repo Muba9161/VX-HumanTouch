@@ -16,11 +16,32 @@ export interface Caller {
   /** Executive-Admins or Knowledge-Maintainers: digests and reviews. */
   isMaintainer: boolean;
   isBot: boolean;
+  /** The person's Forgejo appearance setting, so both halves of the portal look the same. */
+  theme: ThemePreference;
   auth: ForgejoAuth;
   via: 'session' | 'token';
 }
 
 type Identity = Omit<Caller, 'auth' | 'via'>;
+
+/** Light unless the person chose otherwise in Forgejo (Settings → Appearance). */
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+export function themeFromForgejo(theme: string | undefined): ThemePreference {
+  if (theme === 'forgejo-dark') return 'dark';
+  if (theme === 'forgejo-auto') return 'system';
+  return 'light';
+}
+
+/** The theme from Forgejo's settings for the person; light when it cannot be read. */
+async function userTheme(auth: ForgejoAuth): Promise<ThemePreference> {
+  try {
+    const settings = await forgejoJson<{ theme?: string }>(auth, '/user/settings');
+    return themeFromForgejo(settings?.theme);
+  } catch {
+    return 'light';
+  }
+}
 
 const TTL_MS = 60_000;
 const MAX_ENTRIES = 500;
@@ -50,6 +71,7 @@ export async function identify(auth: ForgejoAuth): Promise<Identity> {
   if (user.prohibit_login) throw new ForbiddenError('This account is disabled.');
 
   const env = getServerEnv();
+  const themePromise = userTheme(auth);
   let teams: ForgejoTeam[] = [];
   try {
     teams = await forgejoJson<ForgejoTeam[]>(auth, '/user/teams', { query: { limit: 50 } });
@@ -74,6 +96,7 @@ export async function identify(auth: ForgejoAuth): Promise<Identity> {
     isExec,
     isMaintainer: isExec || inTeam('Knowledge-Maintainers'),
     isBot: user.login.toLowerCase() === env.VX_BOT_USER.toLowerCase(),
+    theme: await themePromise,
   };
   if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
   cache.set(key, { expires: Date.now() + TTL_MS, identity });

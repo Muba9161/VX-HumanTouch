@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { pageCaller } from '@/server/auth/guards';
+import type { ThemePreference } from '@/server/auth/identity';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -26,9 +28,20 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/** Light by default; signed-in people get the theme they chose in Forgejo. */
+async function themeAttribute(): Promise<'light' | 'dark' | undefined> {
+  let theme: ThemePreference = 'light';
+  try {
+    theme = (await pageCaller())?.theme ?? 'light';
+  } catch {
+    // Signed out, or Forgejo or the database unreachable: stay light.
+  }
+  return theme === 'system' ? undefined : theme;
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" data-theme={await themeAttribute()}>
       <body className="min-h-dvh bg-surface antialiased">
         <a
           href="#main"
