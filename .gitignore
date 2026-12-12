@@ -9,7 +9,8 @@ local-docs/
 node_modules/
 .next/
 .next-e2e/
-.next-preview/
+# Local development Forgejo: its accounts and tokens (companion/local/).
+companion/local/.state.json
 next-env.d.ts
 dist/
 build/

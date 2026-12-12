@@ -1,0 +1,65 @@
+# Local development only: a real Forgejo for the companion to sign in with and
+# talk to, branded with forgejo/custom/. The server installs Forgejo natively
+# (deploy/install-forgejo.sh) and never uses this file.
+#
+# Started and configured by `npm run dev:local`. To stop it:
+#   docker compose -f companion/local/compose.yaml down        (keeps its data)
+#   docker compose -f companion/local/compose.yaml down -v     (deletes its data)
+name: vorldx-human-touch-dev
+
+services:
+  forgejo:
+    # Same release as the server (deploy/versions.env).
+    image: codeberg.org/forgejo/forgejo:15.0.13
+    container_name: vorldx-human-touch-dev-forgejo
+    restart: unless-stopped
+    environment:
+      USER_UID: '1000'
+      USER_GID: '1000'
+      # Four underscores: settings at the top of app.ini (no section).
+      FORGEJO____APP_NAME: VorldX Human Touch
+      FORGEJO____APP_SLOGAN: The internal knowledge and project portal of VorldX Industries
+      # People open the companion's address; it hands Forgejo's pages through, as nginx does on the server.
+      FORGEJO__server__ROOT_URL: ${VX_PUBLIC_URL:-http://localhost:3100}/
+      FORGEJO__server__DOMAIN: ${VX_PUBLIC_HOST:-localhost}
+      FORGEJO__server__HTTP_PORT: '3000'
+      FORGEJO__server__DISABLE_SSH: 'true'
+      FORGEJO__server__LFS_START_SERVER: 'true'
+      FORGEJO__server__LANDING_PAGE: home
+      FORGEJO__server__OFFLINE_MODE: 'true'
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: 'true'
+      FORGEJO__security__MIN_PASSWORD_LENGTH: '12'
+      FORGEJO__security__PASSWORD_COMPLEXITY: lower,upper,digit
+      FORGEJO__oauth2__ENABLED: 'true'
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__service__SHOW_REGISTRATION_BUTTON: 'false'
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: 'true'
+      FORGEJO__service__DEFAULT_KEEP_EMAIL_PRIVATE: 'true'
+      FORGEJO__service__DEFAULT_ALLOW_CREATE_ORGANIZATION: 'false'
+      FORGEJO__service__DEFAULT_USER_VISIBILITY: limited
+      FORGEJO__service__DEFAULT_ORG_VISIBILITY: private
+      FORGEJO__repository__DEFAULT_BRANCH: main
+      FORGEJO__repository__DEFAULT_PRIVATE: private
+      FORGEJO__ui__DEFAULT_THEME: forgejo-light
+      FORGEJO__ui__THEMES: forgejo-auto,forgejo-light,forgejo-dark
+      FORGEJO__ui__SHOW_USER_EMAIL: 'false'
+      FORGEJO__other__SHOW_FOOTER_VERSION: 'false'
+      FORGEJO__other__SHOW_FOOTER_POWERED_BY: 'false'
+      FORGEJO__time__DEFAULT_UI_LOCATION: Asia/Kolkata
+      FORGEJO__session__COOKIE_SECURE: ${VX_COOKIE_SECURE:-false}
+      FORGEJO__mailer__ENABLED: 'false'
+      FORGEJO__actions__ENABLED: 'false'
+      # The pull request label webhook calls the companion on this computer.
+      FORGEJO__webhook__ALLOWED_HOST_LIST: external,loopback,private
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - forgejo-data:/data
+      - ../../forgejo/custom/templates:/data/gitea/templates:ro
+      - ../../forgejo/custom/public:/data/gitea/public:ro
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+volumes:
+  forgejo-data:
