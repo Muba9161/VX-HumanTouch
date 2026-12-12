@@ -90,7 +90,7 @@ REPO_INDEXER_ENABLED = true
 REPO_INDEXER_PATH = /var/lib/forgejo/data/indexers/repos.bleve
 
 [ui]
-DEFAULT_THEME = forgejo-auto
+DEFAULT_THEME = forgejo-light
 THEMES = forgejo-auto,forgejo-light,forgejo-dark
 SHOW_USER_EMAIL = false
 
