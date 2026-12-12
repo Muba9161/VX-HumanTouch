@@ -32,6 +32,8 @@ export const LOCAL = {
 
 /** What the setup made, kept between runs (git-ignored; the local admin's password is in here). */
 export interface LocalState {
+  /** The address people open, from the last --url (e.g. a VS Code dev tunnel). */
+  publicUrl?: string;
   adminPassword?: string;
   adminToken?: string;
   botToken?: string;

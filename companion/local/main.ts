@@ -7,7 +7,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 import { bootstrap } from './bootstrap';
-import { LOCAL, loadState, run } from './forgejo';
+import { LOCAL, loadState, run, saveState } from './forgejo';
 import { startLocalHelper } from './helper';
 
 /**
@@ -76,7 +76,10 @@ async function waitForForgejo(): Promise<void> {
 
 async function main(): Promise<void> {
   const port = Number(option('port') ?? 3100);
-  const publicUrl = (option('url') ?? `http://localhost:${port}`).replace(/\/$/, '');
+  // The address people open: --url, else the one given last time, else localhost.
+  const saved = loadState().publicUrl;
+  const explicit = option('url')?.replace(/\/$/, '');
+  const publicUrl = explicit ?? (option('port') ? undefined : saved) ?? `http://localhost:${port}`;
   if (!/^https?:\/\/[^/\s]+$/.test(publicUrl))
     throw new Error(
       `--url must look like https://abc123-3100.inc1.devtunnels.ms (got ${publicUrl})`,
@@ -120,6 +123,8 @@ async function main(): Promise<void> {
 
   console.log('Setting up accounts, teams and the Knowledge Hub…');
   const { state, newAdminPassword } = await bootstrap(loadState(), publicUrl, webhookSecret, port);
+  // Remember an address given with --url, so the next plain `npm run dev:local` uses it too.
+  if (explicit) saveState({ ...state, publicUrl: explicit });
   writeEnvValues({
     VX_PUBLIC_URL: publicUrl,
     FORGEJO_INTERNAL_URL: LOCAL.forgejoUrl,
@@ -157,7 +162,7 @@ async function main(): Promise<void> {
 
   console.log(`
   VorldX Human Touch · local
-  Open      ${publicUrl}
+  Open      ${publicUrl}${explicit ? '' : '   (another address: --url https://…)'}
   Sign in   ${LOCAL.admin.user} / ${state.adminPassword ?? '(see companion/local/.state.json)'}${newAdminPassword ? '   ← new: keep it' : ''}
   Forgejo   runs in Docker and keeps its data; stop it with
             docker compose -f companion/local/compose.yaml down
