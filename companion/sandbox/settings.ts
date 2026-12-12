@@ -2,26 +2,19 @@ import os from 'node:os';
 import path from 'node:path';
 
 /**
- * The sandbox: the companion with a stand-in Forgejo, a fake root helper and
- * a seeded database of its own, for the browser tests (`e2e`) and for trying
- * the portal locally (`preview`). Each profile has its own ports, database and
- * build folder, so both can run beside `npm run dev`. Nothing here is a real
- * secret.
+ * The sandbox for the browser tests: the companion with a stand-in Forgejo,
+ * a fake root helper and a seeded test database of its own, in its own build
+ * folder so it runs beside `npm run dev`. Test fixtures only: nothing here is
+ * used by the portal or `npm run dev:local`, and nothing is a real secret.
  */
 
-export type Profile = 'e2e' | 'preview';
+export type Profile = 'e2e';
 
 const PROFILES: Record<
   Profile,
   { port: number; forgejoPort: number; database: string; distDir: string }
 > = {
   e2e: { port: 3101, forgejoPort: 3998, database: 'vorldx_companion_e2e', distDir: '.next-e2e' },
-  preview: {
-    port: 3100,
-    forgejoPort: 3997,
-    database: 'vorldx_companion_preview',
-    distDir: '.next-preview',
-  },
 };
 
 export interface SandboxOptions {

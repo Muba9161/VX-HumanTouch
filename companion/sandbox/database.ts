@@ -196,7 +196,7 @@ async function seed(pool: Pool, sb: Sandbox): Promise<void> {
 
 /** Drop and recreate the sandbox database, apply the migrations, add the sample data. */
 export async function prepareDatabase(sb: Sandbox): Promise<void> {
-  if (!/^vorldx_companion_(e2e|preview)$/.test(sb.databaseName)) {
+  if (sb.databaseName !== 'vorldx_companion_e2e') {
     throw new Error(`Refusing to recreate ${sb.databaseName}: not a sandbox database.`);
   }
   await recreateDatabase(sb);
