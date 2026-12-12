@@ -5,21 +5,24 @@ import type { LogCard } from '@/server/logs/board';
 export function LogCardView({ card }: { card: LogCard }) {
   return (
     <article className="vx-card flex flex-col gap-2 p-4" aria-labelledby={`log-${card.project}`}>
-      <div className="flex items-start justify-between gap-3">
-        <h2 id={`log-${card.project}`} className="min-w-0 break-words text-[17px] font-semibold">
+      <div className="flex items-center gap-2">
+        <h2
+          id={`log-${card.project}`}
+          className="m-0 min-w-0 flex-1 break-words font-sans text-base font-bold"
+        >
           {card.project}
         </h2>
         <Badge tone={REPORT_TONE[card.state] ?? 'neutral'}>{card.state}</Badge>
       </div>
-      <p className="text-sm text-muted">{card.meta}</p>
-      <p className="text-[15px] leading-relaxed">{card.done}</p>
+      <span className="text-[13px] text-muted">{card.meta}</span>
+      <p className="m-0 text-sm leading-normal">{card.done}</p>
       {card.blocked ? (
-        <p className="rounded-lg bg-warn-soft px-3 py-2 text-sm leading-relaxed text-warn">
+        <p className="m-0 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm leading-normal text-warn">
           {card.blocked}
         </p>
       ) : null}
       {card.url ? (
-        <a href={card.url} className="vx-link mt-auto pt-1 text-sm font-semibold">
+        <a href={card.url} className="vx-link mt-auto text-sm">
           Open full report
         </a>
       ) : null}

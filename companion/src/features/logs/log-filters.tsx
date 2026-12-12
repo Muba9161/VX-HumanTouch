@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-/** Today · This week · Pick a date. A plain GET form: works without JavaScript. */
+/** Today · This week · Pick a date, as pills (canvas). A plain GET form: works without JavaScript. */
 export function LogFilters({
   view,
   day,
@@ -10,25 +10,20 @@ export function LogFilters({
   day: string;
   today: string;
 }) {
-  const pill = (active: boolean) =>
-    `flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${active ? 'bg-nav text-nav-text' : 'border border-line bg-raised text-text hover:bg-hover'}`;
+  const isToday = view === 'day' && day === today;
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2">
-      <Link
-        href="/vorldx/logs"
-        className={pill(view === 'day' && day === today)}
-        aria-current={view === 'day' && day === today ? 'page' : undefined}
-      >
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Link href="/vorldx/logs" className="vx-pill" aria-current={isToday ? 'page' : undefined}>
         Today
       </Link>
       <Link
         href="/vorldx/logs?view=week"
-        className={pill(view === 'week')}
+        className="vx-pill"
         aria-current={view === 'week' ? 'page' : undefined}
       >
         This week
       </Link>
-      <form method="get" action="/vorldx/logs" className="flex items-center gap-2">
+      <form method="get" action="/vorldx/logs" className="flex items-center gap-1.5">
         <label htmlFor="log-date" className="sr-only">
           Pick a date
         </label>
@@ -38,9 +33,12 @@ export function LogFilters({
           name="date"
           defaultValue={view === 'day' ? day : ''}
           max={today}
-          className="vx-input w-auto py-1 text-sm"
+          className="vx-input w-auto rounded-full text-sm"
         />
-        <button type="submit" className={pill(view === 'day' && day !== today)}>
+        <button
+          type="submit"
+          className={`vx-pill ${view === 'day' && !isToday ? 'vx-pill-active' : ''}`}
+        >
           Pick a date
         </button>
       </form>
