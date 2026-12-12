@@ -8,6 +8,8 @@ local-docs/
 # Dependencies and build output
 node_modules/
 .next/
+.next-e2e/
+.next-preview/
 next-env.d.ts
 dist/
 build/
