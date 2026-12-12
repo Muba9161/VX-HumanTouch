@@ -11,7 +11,7 @@ export function LogFilters({
   today: string;
 }) {
   const pill = (active: boolean) =>
-    `flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${active ? 'bg-nav text-nav-text' : 'border border-line bg-raised text-text hover:bg-hover'}`;
+    `flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${active ? 'bg-nav text-nav-text' : 'border border-line bg-raised text-text hover:bg-hover'}`;
   return (
     <div className="mb-6 flex flex-wrap items-center gap-2">
       <Link
@@ -38,7 +38,7 @@ export function LogFilters({
           name="date"
           defaultValue={view === 'day' ? day : ''}
           max={today}
-          className="vx-input min-h-10 w-auto py-1 text-sm"
+          className="vx-input w-auto py-1 text-sm"
         />
         <button type="submit" className={pill(view === 'day' && day !== today)}>
           Pick a date

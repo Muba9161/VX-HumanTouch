@@ -71,8 +71,8 @@ export default async function AdminProjectsPage({
           , or you can send someone a code with vorldx-hub connect-code.
         </EmptyState>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <ul className="grid content-start gap-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <ul className="grid grid-cols-1 content-start gap-2">
             {projects.map((p) => {
               const h = health(p);
               const current = p.slug === selected?.slug;
@@ -97,7 +97,7 @@ export default async function AdminProjectsPage({
 
           {selected ? (
             <section
-              className="vx-card grid content-start gap-4 p-4 sm:p-5"
+              className="vx-card grid min-w-0 grid-cols-1 content-start gap-4 p-4 sm:p-5"
               aria-labelledby="project-detail"
             >
               <div>
@@ -143,27 +143,19 @@ export default async function AdminProjectsPage({
                 host={selected.host}
               />
               <div className="flex flex-wrap items-start gap-2">
-                {selected.status === 'paused' ? (
+                {/* One button that changes its label, so its confirmation survives the refresh. */}
+                <ActionButton
+                  key={`pause-${selected.slug}`}
+                  url={`/vorldx/api/projects/${selected.slug}/pause`}
+                  body={{ paused: selected.status !== 'paused' }}
+                  label={selected.status === 'paused' ? 'Resume sync' : 'Pause sync'}
+                />
+                {selected.status !== 'paused' && selected.host !== 'folder' ? (
                   <ActionButton
-                    url={`/vorldx/api/projects/${selected.slug}/pause`}
-                    body={{ paused: false }}
-                    label="Resume sync"
+                    url={`/vorldx/api/projects/${selected.slug}/resync`}
+                    label="Send hub files again"
                   />
-                ) : (
-                  <>
-                    <ActionButton
-                      url={`/vorldx/api/projects/${selected.slug}/pause`}
-                      body={{ paused: true }}
-                      label="Pause sync"
-                    />
-                    {selected.host !== 'folder' ? (
-                      <ActionButton
-                        url={`/vorldx/api/projects/${selected.slug}/resync`}
-                        label="Send hub files again"
-                      />
-                    ) : null}
-                  </>
-                )}
+                ) : null}
                 <ActionButton
                   url={`/vorldx/api/projects/${selected.slug}/disconnect`}
                   label="Disconnect"

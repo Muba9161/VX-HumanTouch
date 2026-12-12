@@ -7,7 +7,10 @@ import { requirePageCaller } from '@/server/auth/guards';
 import { getServerEnv, hubRepoFullName } from '@/server/config/env';
 
 export const metadata: Metadata = {
-  title: { default: 'Site administration', template: '%s · Site administration' },
+  title: {
+    default: 'Site administration · VorldX Human Touch',
+    template: '%s · Site administration · VorldX Human Touch',
+  },
 };
 export const dynamic = 'force-dynamic';
 
