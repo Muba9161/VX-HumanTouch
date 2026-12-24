@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../styles/tokens.generated.css';
 @import '../styles/components.css';
+@import '../styles/header.css';
 
 /* Tailwind names for the brand tokens (generated from the logo by tools/brand). */
 @theme inline {

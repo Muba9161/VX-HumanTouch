@@ -1,0 +1,258 @@
+/*
+ * The portal's navigation bar, as frosted glass: translucent deep-ocean blue
+ * that blurs the page scrolling under it, a light sheen and edge, a soft glow,
+ * a hairline in the logo's three colours, pill navigation in a glass track and
+ * a ringed avatar. forgejo/custom/public/assets/css/vorldx-brand.css gives
+ * Forgejo's own bar the same look, so both halves of the portal match.
+ */
+@layer components {
+  .vx-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    color: var(--vx-nav-text);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 65%),
+      radial-gradient(
+        520px 140px at 88% -60%,
+        color-mix(in srgb, var(--vx-accent) 34%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        420px 120px at 8% 140%,
+        color-mix(in srgb, var(--vx-primary) 30%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--vx-nav-bg) 92%, transparent) 0%,
+        color-mix(in srgb, var(--vx-nav-bg) 84%, transparent) 100%
+      );
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 10px 30px -18px rgb(6 19 29 / 0.6);
+  }
+  /* Without backdrop blur the translucent bar would let the page show through. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .vx-header {
+      background-color: var(--vx-nav-bg);
+    }
+  }
+  .vx-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1.5px;
+    background: linear-gradient(
+      90deg,
+      var(--vx-accent),
+      var(--vx-primary) 55%,
+      var(--vx-secondary)
+    );
+    opacity: 0.85;
+  }
+
+  /* --- Navigation: pills in a glass track --------------------------------- */
+  .vx-nav-track {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--vx-nav-text) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--vx-nav-text) 10%, transparent);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .vx-nav-track::-webkit-scrollbar {
+    display: none;
+  }
+  /* Phones: the links share the full width, like a segmented control. */
+  @media (max-width: 639.98px) {
+    .vx-nav-track {
+      padding: 3px;
+    }
+    .vx-nav-track > .vx-nav-link {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 0 8px;
+      font-size: 13px;
+    }
+    .vx-nav-track > .vx-nav-link[aria-current='page']::before {
+      display: none;
+    }
+  }
+  .vx-nav-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--vx-on-dark-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  @media (min-width: 640px) {
+    .vx-nav-link {
+      min-height: 36px;
+    }
+  }
+  .vx-nav-link:hover {
+    color: var(--vx-nav-text);
+    background: color-mix(in srgb, var(--vx-nav-text) 9%, transparent);
+  }
+  .vx-nav-link[aria-current='page'] {
+    color: var(--vx-nav-text);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--vx-nav-text) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vx-nav-text) 14%, transparent);
+  }
+  /* The current page's glowing dot. */
+  .vx-nav-link[aria-current='page']::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--vx-accent);
+    box-shadow: 0 0 10px var(--vx-accent);
+  }
+  .vx-header :focus-visible {
+    outline: 2px solid var(--vx-nav-text);
+    outline-offset: 2px;
+  }
+
+  /* --- Chips and buttons on the bar --------------------------------------- */
+  .vx-header-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--vx-nav-text) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--vx-nav-text) 16%, transparent);
+  }
+  .vx-header-chip::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--vx-danger), #fff 45%);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--vx-danger), #fff 45%);
+  }
+  .vx-header-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vx-nav-text);
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--vx-nav-text) 22%, transparent);
+    transition: background-color 0.15s ease;
+  }
+  .vx-header-cta:hover {
+    background: color-mix(in srgb, var(--vx-nav-text) 10%, transparent);
+  }
+  .vx-header-signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--vx-nav-bg);
+    background: var(--vx-nav-text);
+    text-decoration: none;
+    box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--vx-accent) 80%, transparent);
+  }
+  .vx-header-signin:hover {
+    background: color-mix(in srgb, var(--vx-nav-text) 88%, var(--vx-accent));
+  }
+
+  /* --- Avatar and account menu -------------------------------------------- */
+  .vx-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 2px;
+    background: conic-gradient(
+      from 210deg,
+      var(--vx-accent),
+      var(--vx-primary),
+      var(--vx-secondary),
+      var(--vx-accent)
+    );
+  }
+  .vx-avatar > span {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--vx-primary), var(--vx-primary-hover));
+    color: var(--vx-primary-contrast);
+    font-weight: 600;
+    box-shadow: 0 0 0 2px var(--vx-nav-bg);
+  }
+  .vx-account > summary {
+    transition: background-color 0.15s ease;
+  }
+  .vx-account > summary:hover {
+    background: color-mix(in srgb, var(--vx-nav-text) 9%, transparent);
+  }
+  .vx-account[open] > summary .vx-chevron {
+    transform: rotate(180deg);
+  }
+  .vx-menu {
+    position: absolute;
+    right: 0;
+    z-index: 40;
+    margin-top: 8px;
+    width: 18rem;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--vx-surface-raised);
+    color: var(--vx-text);
+    border: 1px solid var(--vx-border);
+    box-shadow:
+      0 24px 48px -16px rgb(6 19 29 / 0.35),
+      0 2px 6px rgb(6 19 29 / 0.08);
+  }
+  .vx-menu-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    color: var(--vx-text);
+    text-align: left;
+    text-decoration: none;
+  }
+  .vx-menu-item:hover {
+    background: var(--vx-hover);
+  }
+  .vx-menu-item > svg {
+    flex: none;
+    color: var(--vx-text-muted);
+  }
+}
