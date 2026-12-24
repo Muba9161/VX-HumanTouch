@@ -51,6 +51,9 @@ DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' companion/.env.local)" npm run db:m
 npm run dev        # http://localhost:3100
 ```
 
+`npm run dev` and `npm start` read `PORT` (default 3100) and `HOST` (default: all addresses; set
+`HOST=127.0.0.1` to keep it to this computer).
+
 `npm run dev` runs the companion alone. To use the whole portal on this computer (sign in, Forgejo's
 pages, the admin console), run it with a local Forgejo instead.
 

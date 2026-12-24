@@ -4,9 +4,9 @@
   "private": true,
   "description": "VorldX companion service: connect codes, project sync, daily logs, versions and the admin console beside Forgejo",
   "scripts": {
-    "dev": "next dev --port 3100",
+    "dev": "node scripts/next.mjs dev",
     "build": "next build",
-    "start": "next start --hostname 127.0.0.1 --port 3100",
+    "start": "node scripts/next.mjs start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

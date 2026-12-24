@@ -22,6 +22,16 @@ function publicHost(): string[] {
   }
 }
 
+/** Whether an address is this dev server itself: passing pages on to it would never end. */
+function isSelf(address: string): boolean {
+  const { hostname, port } = new URL(address);
+  return ['127.0.0.1', 'localhost', '[::1]'].includes(hostname) && port === process.env.PORT;
+}
+
+const forgejo = (process.env.FORGEJO_INTERNAL_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+/** Development only: pages the companion does not have, "/" included, come from Forgejo. */
+const handsPagesToForgejo = isDev && !isSelf(forgejo);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The sandbox (browser tests, npm run preview) builds into its own folder, beside npm run dev.
@@ -35,14 +45,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
+  // The companion on its own has no home page. On the server nginx sends "/" to Forgejo first.
+  async redirects() {
+    if (handsPagesToForgejo) return [];
+    return [{ source: '/', destination: '/connect', permanent: false }];
+  },
   // Development only, like nginx on the server: whatever is not a companion route (Forgejo's
   // sign-in, pull requests, settings) goes to Forgejo at FORGEJO_INTERNAL_URL.
   async rewrites() {
-    if (!isDev) return [];
-    const forgejo = (process.env.FORGEJO_INTERNAL_URL || 'http://127.0.0.1:3000').replace(
-      /\/$/,
-      '',
-    );
+    if (!handsPagesToForgejo) return [];
     return {
       beforeFiles: [],
       afterFiles: [],
