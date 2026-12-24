@@ -123,6 +123,13 @@ body {
     align-items: center;
   }
 
+  /* Keep the box level with its taller label (upstream pins it to the top). */
+  .ui.checkbox input[type='checkbox'],
+  .ui.checkbox input[type='radio'] {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
   /* File list rows: the whole row height is tappable. */
   #repo-files-table .repo-file-cell,
   #repo-files-table td {
