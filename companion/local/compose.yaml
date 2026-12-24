@@ -27,6 +27,9 @@ services:
       FORGEJO__server__LFS_START_SERVER: 'true'
       FORGEJO__server__LANDING_PAGE: home
       FORGEJO__server__OFFLINE_MODE: 'true'
+      # The brand files keep one address locally (?v=dev), so browsers must check
+      # for a newer copy each time instead of keeping it for Forgejo's default 6 hours.
+      FORGEJO__server__STATIC_CACHE_TIME: 1s
       FORGEJO__database__DB_TYPE: sqlite3
       FORGEJO__security__INSTALL_LOCK: 'true'
       FORGEJO__security__MIN_PASSWORD_LENGTH: '12'
@@ -45,6 +48,7 @@ services:
       FORGEJO__ui__THEMES: forgejo-auto,forgejo-light,forgejo-dark
       FORGEJO__ui__SHOW_USER_EMAIL: 'false'
       FORGEJO__other__SHOW_FOOTER_VERSION: 'false'
+      FORGEJO__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME: 'false'
       FORGEJO__other__SHOW_FOOTER_POWERED_BY: 'false'
       FORGEJO__time__DEFAULT_UI_LOCATION: Asia/Kolkata
       FORGEJO__session__COOKIE_SECURE: ${VX_COOKIE_SECURE:-false}
