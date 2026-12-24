@@ -79,8 +79,8 @@ it prints (saved in `companion/local/.state.json`, git-ignored). The first time,
 to authorise the companion. Forgejo keeps its data in a Docker volume between runs:
 
 ```bash
-docker compose -f companion/local/compose.yaml down       # stop Forgejo (keeps its data)
-docker compose -f companion/local/compose.yaml down -v    # stop it and delete its data
+docker compose -f companion/local/compose.yaml --profile local down       # stop Forgejo (keeps its data)
+docker compose -f companion/local/compose.yaml --profile local down -v    # stop it and delete its data
 ```
 
 ### Through a VS Code dev tunnel

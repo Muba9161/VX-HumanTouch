@@ -3,12 +3,14 @@
 # (deploy/install-forgejo.sh) and never uses this file.
 #
 # Started and configured by `npm run dev:local`. To stop it:
-#   docker compose -f companion/local/compose.yaml down        (keeps its data)
-#   docker compose -f companion/local/compose.yaml down -v     (deletes its data)
+#   docker compose -f companion/local/compose.yaml --profile local down      (keeps its data)
+#   docker compose -f companion/local/compose.yaml --profile local down -v   (deletes its data)
 name: vorldx-human-touch-dev
 
 services:
   forgejo:
+    # Starts only when asked for, so a host such as GodWeb runs the companion, not this file.
+    profiles: [local]
     # Same release as the server (deploy/versions.env).
     image: codeberg.org/forgejo/forgejo:15.0.13
     container_name: vorldx-human-touch-dev-forgejo

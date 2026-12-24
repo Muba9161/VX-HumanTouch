@@ -113,12 +113,16 @@ async function main(): Promise<void> {
     throw new Error('Set WEBHOOK_SECRET (16+ characters) in companion/.env.local.');
 
   console.log('Starting Forgejo in Docker (first time: downloads the image)…');
-  await run('docker', ['compose', '-f', LOCAL.compose, 'up', '-d', '--quiet-pull'], {
-    ...process.env,
-    VX_PUBLIC_URL: publicUrl,
-    VX_PUBLIC_HOST: new URL(publicUrl).hostname,
-    VX_COOKIE_SECURE: String(publicUrl.startsWith('https://')),
-  });
+  await run(
+    'docker',
+    ['compose', '-f', LOCAL.compose, '--profile', 'local', 'up', '-d', '--quiet-pull'],
+    {
+      ...process.env,
+      VX_PUBLIC_URL: publicUrl,
+      VX_PUBLIC_HOST: new URL(publicUrl).hostname,
+      VX_COOKIE_SECURE: String(publicUrl.startsWith('https://')),
+    },
+  );
   await waitForForgejo();
 
   console.log('Setting up accounts, teams and the Knowledge Hub…');
@@ -165,7 +169,7 @@ async function main(): Promise<void> {
   Open      ${publicUrl}${explicit ? '' : '   (another address: --url https://…)'}
   Sign in   ${LOCAL.admin.user} / ${state.adminPassword ?? '(see companion/local/.state.json)'}${newAdminPassword ? '   ← new: keep it' : ''}
   Forgejo   runs in Docker and keeps its data; stop it with
-            docker compose -f companion/local/compose.yaml down
+            docker compose -f companion/local/compose.yaml --profile local down
   Stop      Ctrl+C
 `);
 
