@@ -65,11 +65,57 @@
   --color-nav-hover-bg: var(--vx-nav-hover-bg);
 }
 
-/* ---------- navigation bar ---------- */
+/* ---------- navigation bar ----------
+ * The same frosted-glass bar as the companion's (companion/src/styles/header.css):
+ * translucent deep-ocean blue with a blur, a light sheen and edge, a soft glow,
+ * a hairline in the logo's three colours and pill-shaped links with a glowing
+ * dot on the current page.
+ */
 
 #navbar {
+  position: relative;
+  /* Above the page, so the bar's menus open over its content. */
+  z-index: 20;
   border-bottom: 0;
   color: var(--vx-nav-text);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 65%),
+    radial-gradient(
+      520px 140px at 88% -60%,
+      color-mix(in srgb, var(--vx-accent) 34%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      420px 120px at 8% 140%,
+      color-mix(in srgb, var(--vx-primary) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--vx-nav-bg) 92%, transparent) 0%,
+      color-mix(in srgb, var(--vx-nav-bg) 84%, transparent) 100%
+    );
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 10px 30px -18px rgb(6 19 29 / 0.6);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #navbar {
+    background-color: var(--vx-nav-bg);
+  }
+}
+
+#navbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--vx-accent), var(--vx-primary) 55%, var(--vx-secondary));
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 /* Only the bar's own items turn light; the dropdown panels keep page colours. */
@@ -77,20 +123,79 @@
 #navbar > .navbar-left > .navbar-mobile-right > .item,
 #navbar > .navbar-right > .item,
 #navbar > .navbar-right > details > summary {
-  color: var(--vx-nav-text);
+  color: color-mix(in srgb, var(--vx-nav-text) 80%, transparent);
+  border-radius: 999px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+#navbar > .navbar-left > .item:not(#navbar-logo) {
+  gap: 8px;
+  padding-inline: 14px;
+  margin-inline: 1px;
+  font-weight: 500;
 }
 
 #navbar > .navbar-left > .item:hover,
-#navbar > .navbar-left > .item.active,
+#navbar > .navbar-left > .navbar-mobile-right > .item:hover,
 #navbar > .navbar-right > .item:hover,
-#navbar > .navbar-right > .item.active,
-#navbar > .navbar-right > details > summary:hover {
-  background: var(--vx-nav-hover-bg);
+#navbar > .navbar-right > details > summary:hover,
+#navbar > .navbar-right > details[open] > summary {
+  background: color-mix(in srgb, var(--vx-nav-text) 9%, transparent);
   color: var(--vx-nav-text);
 }
 
-#navbar > .navbar-left > .item.active {
-  box-shadow: inset 0 -3px 0 var(--vx-accent);
+#navbar > .navbar-left > .item.active,
+#navbar > .navbar-right > .item.active {
+  background: color-mix(in srgb, var(--vx-nav-text) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vx-nav-text) 14%, transparent);
+  color: var(--vx-nav-text);
+  font-weight: 600;
+}
+
+/* ::after, moved in front of the label: Fomantic hides every ::before in this
+   menu with !important (its dividers use it). */
+#navbar > .navbar-left > .item.active:not(#navbar-logo)::after {
+  content: '';
+  position: static;
+  order: -1;
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vx-accent);
+  box-shadow: 0 0 10px var(--vx-accent);
+}
+
+/* 60 px tall on a desktop, as the companion's bar. */
+@media (min-width: 768px) {
+  #navbar .navbar-left,
+  #navbar .navbar-right {
+    min-height: 60px;
+  }
+}
+
+/* Signed out: Sign in is the one solid button on the bar, as in the companion. */
+#navbar > .navbar-right > a.item[href*='/user/login'],
+#navbar > .navbar-right > a.item[href*='/user/login']:hover {
+  gap: 6px;
+  padding-inline: 18px;
+  font-weight: 600;
+  color: var(--vx-nav-bg);
+  background: var(--vx-nav-text);
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--vx-accent) 80%, transparent);
+}
+
+#navbar > .navbar-right > a.item[href*='/user/login']:hover {
+  background: color-mix(in srgb, var(--vx-nav-text) 88%, var(--vx-accent));
+}
+
+/* The opened phone menu lists the links full width: softer corners there. */
+#navbar.navbar-menu-open .item,
+#navbar.navbar-menu-open details > summary {
+  border-radius: 12px;
 }
 
 #navbar #navbar-expand-toggle {
