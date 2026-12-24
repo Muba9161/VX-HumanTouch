@@ -1,0 +1,352 @@
+/*
+ * VorldX Human Touch: the signed-out pages (the portal in home.tmpl and the
+ * sign-in page in user/auth/signin.tmpl). An animated, interactive backdrop
+ * (custom/vorldx_auth_backdrop.tmpl, drawn by vorldx-auth.js) behind a
+ * frosted-glass card. Loaded for signed-out visitors only (custom/header.tmpl).
+ * Everything moves only for people who have not asked for reduced motion.
+ */
+
+/* ---------- backdrop ---------- */
+
+.vx-auth-backdrop {
+  /* Pointer position, kept up to date by vorldx-auth.js. */
+  --mx: 50vw;
+  --my: 35vh;
+  --px: 0;
+  --py: 0;
+
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      1200px 700px at 50% -10%,
+      color-mix(in srgb, var(--vx-primary) 14%, transparent),
+      transparent 70%
+    ),
+    var(--vx-body);
+}
+
+/* The page sits above the backdrop; Forgejo's own page colours step aside. */
+body:has(.vx-auth-backdrop) .page-content,
+body:has(.vx-auth-backdrop) .page-footer {
+  position: relative;
+  z-index: 1;
+}
+
+body:has(.vx-auth-backdrop) .page-footer {
+  background: transparent;
+  border-top-color: color-mix(in srgb, var(--vx-border) 60%, transparent);
+}
+
+body:has(.vx-auth-backdrop) .vx-portal {
+  background: transparent;
+}
+
+.vx-auth-aurora {
+  position: absolute;
+  inset: -12%;
+  transform: translate3d(calc(var(--px) * -28px), calc(var(--py) * -28px), 0);
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.vx-auth-blob {
+  position: absolute;
+  width: 48vmax;
+  height: 48vmax;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.7;
+  will-change: transform;
+}
+
+.vx-auth-blob--teal {
+  top: -10%;
+  left: -6%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--vx-accent) 75%, transparent),
+    transparent 66%
+  );
+  animation: vx-auth-drift-a 22s ease-in-out infinite alternate;
+}
+
+.vx-auth-blob--blue {
+  right: -12%;
+  bottom: -20%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--vx-primary) 75%, transparent),
+    transparent 66%
+  );
+  animation: vx-auth-drift-b 26s ease-in-out infinite alternate;
+}
+
+.vx-auth-blob--gold {
+  top: 38%;
+  left: 46%;
+  width: 30vmax;
+  height: 30vmax;
+  opacity: 0.5;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--vx-secondary) 60%, transparent),
+    transparent 66%
+  );
+  animation: vx-auth-drift-c 30s ease-in-out infinite alternate;
+}
+
+@keyframes vx-auth-drift-a {
+  to {
+    transform: translate3d(18vw, 16vh, 0) scale(1.15);
+  }
+}
+
+@keyframes vx-auth-drift-b {
+  to {
+    transform: translate3d(-16vw, -14vh, 0) scale(1.1);
+  }
+}
+
+@keyframes vx-auth-drift-c {
+  to {
+    transform: translate3d(-22vw, 12vh, 0) scale(0.85);
+  }
+}
+
+/* A fine grid that shows only around the pointer. */
+.vx-auth-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--vx-primary) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--vx-primary) 16%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(360px circle at var(--mx) var(--my), #000, transparent 75%);
+  mask-image: radial-gradient(360px circle at var(--mx) var(--my), #000, transparent 75%);
+}
+
+.vx-auth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vx-auth-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    460px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--vx-accent) 18%, transparent),
+    transparent 70%
+  );
+}
+
+/* ---------- the glass card ---------- */
+
+.page-content.signin .column,
+.vx-portal-card {
+  position: relative;
+  background: color-mix(in srgb, var(--vx-surface-raised) 66%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--vx-surface-raised) 70%, transparent);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 30px 60px -28px color-mix(in srgb, var(--vx-nav-bg) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--vx-primary) 8%, transparent);
+  animation: vx-auth-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.page-content.signin .ui.page.grid {
+  min-height: calc(100dvh - 200px);
+  align-items: center;
+  padding: 40px 16px 48px !important;
+}
+
+.page-content.signin .column {
+  max-width: 460px !important;
+  padding: 32px 28px 24px !important;
+}
+
+@keyframes vx-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+/* Forgejo's boxes inside the card become part of it. */
+.page-content.signin .column .ui.attached.header,
+.page-content.signin .column .ui.attached.segment {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+/* "Forgot password?" sits in a header-styled box upstream: a plain link here. */
+.page-content.signin .column .ui.attached.segment.header.tw-flex a {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.page-content.signin .column .ui.top.attached.header {
+  font-size: 1.5rem;
+  padding-block: 4px 0;
+  color: var(--vx-text);
+}
+
+.page-content.signin .column .ui.form input:not([type='checkbox']) {
+  min-height: 46px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--vx-surface-raised) 80%, transparent);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.page-content.signin .column .ui.form input:not([type='checkbox']):focus {
+  border-color: var(--vx-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vx-accent) 25%, transparent);
+}
+
+/* The sign-in button: brand gradient with a light that sweeps across on hover. */
+.page-content.signin .column .ui.primary.button,
+.vx-portal-card .ui.primary.button {
+  position: relative;
+  overflow: hidden;
+  min-height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(
+    100deg,
+    var(--vx-primary),
+    color-mix(in srgb, var(--vx-primary) 55%, var(--vx-accent))
+  );
+  box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--vx-primary) 80%, transparent);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.page-content.signin .column .ui.primary.button::after,
+.vx-portal-card .ui.primary.button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.35) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+}
+
+.page-content.signin .column .ui.primary.button:hover,
+.vx-portal-card .ui.primary.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -12px color-mix(in srgb, var(--vx-primary) 90%, transparent);
+}
+
+.page-content.signin .column .ui.primary.button:hover::after,
+.vx-portal-card .ui.primary.button:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.8s ease;
+}
+
+/* The logo floats, with a soft halo that breathes behind it. */
+.vx-signin-brand,
+.vx-portal-card {
+  isolation: isolate;
+}
+
+.vx-signin-brand img,
+.vx-portal-logo {
+  animation: vx-auth-float 6s ease-in-out infinite;
+}
+
+.vx-signin-brand::before,
+.vx-portal-card::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: -1;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--vx-accent) 30%, transparent),
+    transparent 70%
+  );
+  transform: translateX(-50%);
+  animation: vx-auth-breathe 5s ease-in-out infinite;
+}
+
+@keyframes vx-auth-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes vx-auth-breathe {
+  50% {
+    opacity: 0.55;
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+
+/* Staggered entrance of what is on the card. */
+.vx-signin-brand,
+.page-content.signin .column > .ui.container,
+.vx-signin-notes {
+  animation: vx-auth-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.page-content.signin .column > .ui.container {
+  animation-delay: 0.12s;
+}
+
+.vx-signin-notes {
+  animation-delay: 0.24s;
+}
+
+/* ---------- less motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-auth-aurora,
+  .vx-auth-blob,
+  .vx-signin-brand,
+  .vx-signin-brand img,
+  .vx-signin-brand::before,
+  .vx-signin-notes,
+  .vx-portal-card,
+  .vx-portal-card::before,
+  .vx-portal-logo,
+  .page-content.signin .column,
+  .page-content.signin .column > .ui.container,
+  .page-content.signin .column .ui.primary.button,
+  .page-content.signin .column .ui.primary.button::after,
+  .vx-portal-card .ui.primary.button::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Without backdrop blur, the card must be solid to stay readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page-content.signin .column,
+  .vx-portal-card {
+    background: var(--vx-surface-raised);
+  }
+}

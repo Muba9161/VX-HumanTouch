@@ -1,0 +1,18 @@
+{{/*
+  VorldX Human Touch: the animated backdrop of the signed-out pages (home.tmpl
+  and user/auth/signin.tmpl). Drifting aurora, a grid and spotlight that follow
+  the pointer, and a canvas of linked nodes drawn by vorldx-auth.js. Purely
+  decorative: hidden from assistive technology and never in the way of a click.
+  Styles: vorldx-auth.css, loaded for signed-out visitors by custom/header.tmpl.
+*/}}
+<div class="vx-auth-backdrop" aria-hidden="true">
+	<div class="vx-auth-aurora">
+		<span class="vx-auth-blob vx-auth-blob--teal"></span>
+		<span class="vx-auth-blob vx-auth-blob--blue"></span>
+		<span class="vx-auth-blob vx-auth-blob--gold"></span>
+	</div>
+	<div class="vx-auth-grid"></div>
+	<canvas class="vx-auth-canvas"></canvas>
+	<div class="vx-auth-spotlight"></div>
+</div>
+<script src="{{AssetUrlPrefix}}/js/vorldx-auth.js?v={{template "custom/vorldx_version"}}" defer></script>

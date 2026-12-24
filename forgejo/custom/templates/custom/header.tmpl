@@ -16,3 +16,7 @@
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-tokens.css?v={{template "custom/vorldx_version"}}">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-brand.css?v={{template "custom/vorldx_version"}}">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-mobile.css?v={{template "custom/vorldx_version"}}">
+{{/* The animated sign-in pages (custom/vorldx_auth_backdrop.tmpl): signed-out visitors only. */}}
+{{if not .IsSigned}}
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/vorldx-auth.css?v={{template "custom/vorldx_version"}}">
+{{end}}
